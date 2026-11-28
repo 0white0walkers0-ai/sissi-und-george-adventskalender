@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="theme-color" content="#254b43">
+<meta name="theme-color" content="#254b43" media="(orientation: landscape)">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sissi & George – Unser Adventskalender</title>
 <link rel="preload" as="image" href="Bilder/Titelbild.png" fetchpriority="high">
@@ -1296,8 +1296,10 @@ function syncNativeDoorScroll(){
   if(active){document.body.style.overflow="hidden";overlay.scrollTop=y;}
  }
 }
-function openDoor(i) {
+function openDoor(i, preserveLandscapePosition=false) {
   if (!available(i+1)) return;
+  // 06.2.0.73 – preserve the scene anchor only for landscape swipes.
+  const sceneTop=preserveLandscapePosition&&document.body.classList.contains("native-door-scroll")?$("scene").getBoundingClientRect().top:null;
   if(!$("overlay").classList.contains("visible"))nativeDoorSavedY=window.scrollY;
   cancelPilotAnimation();stopEmbeddedMusic(); imageReady=false;
   current = i;
@@ -1500,7 +1502,10 @@ function openDoor(i) {
   $("doorTitle").focus({preventScroll:true});
   syncNativeDoorScroll();
   openingOverlay.scrollTop=0;
-  if(document.body.classList.contains("native-door-scroll"))window.scrollTo(0,0);
+  if(document.body.classList.contains("native-door-scroll")){
+    if(sceneTop===null)window.scrollTo(0,0);
+    else window.scrollTo(0,Math.max(0,window.scrollY+$("scene").getBoundingClientRect().top-sceneTop));
+  }
   pilotLater(()=>openingOverlay.classList.remove("door-opening"),animateOpening?3000:0);
   const ready=()=>{
     if(current!==i || !img.isConnected || !$("overlay").classList.contains("visible"))return;
@@ -1554,12 +1559,12 @@ function closeDoor() {
 }
 
 let lastTouchNavigation=-Infinity;
-function navigate(step) {
+function navigate(step, fromSwipe=false) {
   if(step>0 && pilotLocked())return;
   if(window.matchMedia("(pointer:coarse)").matches&&(performance.now()-lastTouchNavigation<450))return;
   let next = current+step;
   if (next<0 || next>=24) return;
-  if (available(next+1)){lastTouchNavigation=performance.now();openDoor(next);}
+  if (available(next+1)){lastTouchNavigation=performance.now();openDoor(next,fromSwipe&&appleMobile&&window.matchMedia("(orientation: landscape)").matches);}
 }
 
 function toggleMode() {
@@ -1593,7 +1598,7 @@ swipeOverlay.addEventListener("touchend",e=>{
   if(!start || e.changedTouches.length!==1 || !swipeOverlay.classList.contains("visible"))return;
   const t=e.changedTouches[0],dx=t.clientX-start.x,dy=t.clientY-start.y;
   if(performance.now()-start.time>1000 || Math.abs(dx)<65 || Math.abs(dx)<1.8*Math.abs(dy))return;
-  navigate(dx<0?1:-1);
+  navigate(dx<0?1:-1,true);
 },{passive:true});
 
 document.addEventListener("keydown",e => {
