@@ -2,6 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
+<meta name="theme-color" content="#254b43">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sissi & George – Unser Adventskalender</title>
 <link rel="preload" as="image" href="Bilder/Titelbild.png" fetchpriority="high">
@@ -650,7 +651,7 @@ header h1 span {min-width:0}
 @media(max-width:768px),(pointer:coarse){
  .overlay{max-height:none;bottom:0;min-height:0}
 }
-/* 06.2.0.68 / 06.2.0.72 – native document scrolling on Apple mobile in both orientations */
+/* 06.2.0.68 – native document scrolling on Apple mobile portrait */
 body.native-door-scroll > header,body.native-door-scroll > .controls,body.native-door-scroll > #calendar,body.native-door-scroll > .calendar-flourish{display:none!important}
 body.native-door-scroll .overlay.visible{position:relative;inset:auto;overflow:visible;max-height:none;min-height:100svh;display:flow-root;overflow-anchor:none}
 body.native-door-scroll{overflow:visible!important;overflow-anchor:none}
@@ -664,6 +665,8 @@ body.native-door-scroll{overflow:visible!important;overflow-anchor:none}
 html:has(body.native-door-scroll){overflow-x:clip}
 body.native-door-scroll{max-width:100%;overflow-x:clip!important;overflow-y:visible!important}
 body.native-door-scroll .overlay.visible{width:100%;max-width:100%;min-width:0;overflow-x:clip;overflow-y:visible}
+/* 06.2.0.71 – Safari color harmony */
+html{background:linear-gradient(to bottom,#254b43,#081b25) fixed}
 </style>
 </head>
 <body>
@@ -1264,20 +1267,8 @@ function playMagicSound(){
       setTimeout(()=>{if(magicSoundBus===bus)magicSoundBus=null;try{bus.disconnect();}catch(e){}},3100);
     };
     if(c.state==="running")start();else {
-      // 06.2.0.74 – allow Safari audio recovery without changing the sound.
-      let settled=false;
-      const finishResume=(ok)=>{
-        if(settled)return;
-        settled=true;clearTimeout(resumeTimeout);
-        c.removeEventListener("statechange",onState);
-        if(magicSoundBus!==bus)return;
-        if(ok&&c.state==="running"){try{start();}catch(e){stopMagicSound();}}
-        else stopMagicSound();
-      };
-      const onState=()=>{if(c.state==="running")finishResume(true);};
-      const resumeTimeout=setTimeout(()=>finishResume(c.state==="running"),1500);
-      c.addEventListener("statechange",onState);
-      c.resume().then(()=>{if(c.state==="running")finishResume(true);}).catch(()=>{if(c.state==="running")finishResume(true);});
+      const resumeTimeout=setTimeout(()=>{if(magicSoundBus===bus)stopMagicSound();},600);
+      c.resume().then(()=>{clearTimeout(resumeTimeout);start();}).catch(()=>{clearTimeout(resumeTimeout);if(magicSoundBus===bus)stopMagicSound();});
     }
   }catch(e){stopMagicSound();}
 }
@@ -1288,11 +1279,11 @@ magicToggle.addEventListener("click",()=>{magicSoundEnabled=!magicSoundEnabled;t
 document.querySelector(".panel").appendChild(magicToggle);renderMagicToggle();
 
 let nativeDoorSavedY=null;
+const nativeDoorPortrait=window.matchMedia("(orientation: portrait)");
 function syncNativeDoorScroll(){
  const overlay=$("overlay");
  const active=overlay.classList.contains("visible");
- // 06.2.0.72 – keep native scrolling active in both orientations
- const native=active&&appleMobile;
+ const native=active&&appleMobile&&nativeDoorPortrait.matches;
  const was=document.body.classList.contains("native-door-scroll");
  if(native&&!was){
   const y=overlay.scrollTop;
@@ -1305,10 +1296,9 @@ function syncNativeDoorScroll(){
   if(active){document.body.style.overflow="hidden";overlay.scrollTop=y;}
  }
 }
-function openDoor(i, preserveLandscapePosition=false) {
+nativeDoorPortrait.addEventListener("change",syncNativeDoorScroll);
+function openDoor(i) {
   if (!available(i+1)) return;
-  // 06.2.0.73 – preserve the scene anchor only for landscape swipes.
-  const sceneTop=preserveLandscapePosition&&document.body.classList.contains("native-door-scroll")?$("scene").getBoundingClientRect().top:null;
   if(!$("overlay").classList.contains("visible"))nativeDoorSavedY=window.scrollY;
   cancelPilotAnimation();stopEmbeddedMusic(); imageReady=false;
   current = i;
@@ -1511,10 +1501,7 @@ function openDoor(i, preserveLandscapePosition=false) {
   $("doorTitle").focus({preventScroll:true});
   syncNativeDoorScroll();
   openingOverlay.scrollTop=0;
-  if(document.body.classList.contains("native-door-scroll")){
-    if(sceneTop===null)window.scrollTo(0,0);
-    else window.scrollTo(0,Math.max(0,window.scrollY+$("scene").getBoundingClientRect().top-sceneTop));
-  }
+  if(document.body.classList.contains("native-door-scroll"))window.scrollTo(0,0);
   pilotLater(()=>openingOverlay.classList.remove("door-opening"),animateOpening?3000:0);
   const ready=()=>{
     if(current!==i || !img.isConnected || !$("overlay").classList.contains("visible"))return;
@@ -1568,12 +1555,12 @@ function closeDoor() {
 }
 
 let lastTouchNavigation=-Infinity;
-function navigate(step, fromSwipe=false) {
+function navigate(step) {
   if(step>0 && pilotLocked())return;
   if(window.matchMedia("(pointer:coarse)").matches&&(performance.now()-lastTouchNavigation<450))return;
   let next = current+step;
   if (next<0 || next>=24) return;
-  if (available(next+1)){lastTouchNavigation=performance.now();openDoor(next,fromSwipe&&appleMobile&&window.matchMedia("(orientation: landscape)").matches);}
+  if (available(next+1)){lastTouchNavigation=performance.now();openDoor(next);}
 }
 
 function toggleMode() {
@@ -1607,7 +1594,7 @@ swipeOverlay.addEventListener("touchend",e=>{
   if(!start || e.changedTouches.length!==1 || !swipeOverlay.classList.contains("visible"))return;
   const t=e.changedTouches[0],dx=t.clientX-start.x,dy=t.clientY-start.y;
   if(performance.now()-start.time>1000 || Math.abs(dx)<65 || Math.abs(dx)<1.8*Math.abs(dy))return;
-  navigate(dx<0?1:-1,true);
+  navigate(dx<0?1:-1);
 },{passive:true});
 
 document.addEventListener("keydown",e => {
