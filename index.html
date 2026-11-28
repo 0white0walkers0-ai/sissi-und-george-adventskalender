@@ -2,7 +2,6 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="theme-color" content="#254b43" media="(orientation: landscape)">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sissi & George – Unser Adventskalender</title>
 <link rel="preload" as="image" href="Bilder/Titelbild.png" fetchpriority="high">
@@ -665,8 +664,6 @@ body.native-door-scroll{overflow:visible!important;overflow-anchor:none}
 html:has(body.native-door-scroll){overflow-x:clip}
 body.native-door-scroll{max-width:100%;overflow-x:clip!important;overflow-y:visible!important}
 body.native-door-scroll .overlay.visible{width:100%;max-width:100%;min-width:0;overflow-x:clip;overflow-y:visible}
-/* 06.2.0.71 – Safari color harmony */
-html{background:linear-gradient(to bottom,#254b43,#081b25) fixed}
 </style>
 </head>
 <body>
@@ -1267,8 +1264,20 @@ function playMagicSound(){
       setTimeout(()=>{if(magicSoundBus===bus)magicSoundBus=null;try{bus.disconnect();}catch(e){}},3100);
     };
     if(c.state==="running")start();else {
-      const resumeTimeout=setTimeout(()=>{if(magicSoundBus===bus)stopMagicSound();},600);
-      c.resume().then(()=>{clearTimeout(resumeTimeout);start();}).catch(()=>{clearTimeout(resumeTimeout);if(magicSoundBus===bus)stopMagicSound();});
+      // 06.2.0.74 – allow Safari audio recovery without changing the sound.
+      let settled=false;
+      const finishResume=(ok)=>{
+        if(settled)return;
+        settled=true;clearTimeout(resumeTimeout);
+        c.removeEventListener("statechange",onState);
+        if(magicSoundBus!==bus)return;
+        if(ok&&c.state==="running"){try{start();}catch(e){stopMagicSound();}}
+        else stopMagicSound();
+      };
+      const onState=()=>{if(c.state==="running")finishResume(true);};
+      const resumeTimeout=setTimeout(()=>finishResume(c.state==="running"),1500);
+      c.addEventListener("statechange",onState);
+      c.resume().then(()=>{if(c.state==="running")finishResume(true);}).catch(()=>{if(c.state==="running")finishResume(true);});
     }
   }catch(e){stopMagicSound();}
 }
