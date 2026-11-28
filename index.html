@@ -651,7 +651,7 @@ header h1 span {min-width:0}
 @media(max-width:768px),(pointer:coarse){
  .overlay{max-height:none;bottom:0;min-height:0}
 }
-/* 06.2.0.68 – native document scrolling on Apple mobile portrait */
+/* 06.2.0.68 / 06.2.0.72 – native document scrolling on Apple mobile in both orientations */
 body.native-door-scroll > header,body.native-door-scroll > .controls,body.native-door-scroll > #calendar,body.native-door-scroll > .calendar-flourish{display:none!important}
 body.native-door-scroll .overlay.visible{position:relative;inset:auto;overflow:visible;max-height:none;min-height:100svh;display:flow-root;overflow-anchor:none}
 body.native-door-scroll{overflow:visible!important;overflow-anchor:none}
@@ -1279,11 +1279,11 @@ magicToggle.addEventListener("click",()=>{magicSoundEnabled=!magicSoundEnabled;t
 document.querySelector(".panel").appendChild(magicToggle);renderMagicToggle();
 
 let nativeDoorSavedY=null;
-const nativeDoorPortrait=window.matchMedia("(orientation: portrait)");
 function syncNativeDoorScroll(){
  const overlay=$("overlay");
  const active=overlay.classList.contains("visible");
- const native=active&&appleMobile&&nativeDoorPortrait.matches;
+ // 06.2.0.72 – keep native scrolling active in both orientations
+ const native=active&&appleMobile;
  const was=document.body.classList.contains("native-door-scroll");
  if(native&&!was){
   const y=overlay.scrollTop;
@@ -1296,7 +1296,6 @@ function syncNativeDoorScroll(){
   if(active){document.body.style.overflow="hidden";overlay.scrollTop=y;}
  }
 }
-nativeDoorPortrait.addEventListener("change",syncNativeDoorScroll);
 function openDoor(i) {
   if (!available(i+1)) return;
   if(!$("overlay").classList.contains("visible"))nativeDoorSavedY=window.scrollY;
