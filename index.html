@@ -695,6 +695,9 @@ html{background:linear-gradient(to bottom,#254b43,#081b25) fixed}
  .panel.finale h2#doorTitle::before,.panel.finale h2#doorTitle::after{margin:0 .45em}
 }
 body:has(#overlay.visible) #epilogueEntry{display:none!important}
+@keyframes pilot-mobile-music-fade{from{opacity:0}to{opacity:1}}
+@media(max-width:600px) and (orientation:portrait){#pilotMusic.pilot-arriving{animation-name:pilot-mobile-music-fade}}
+@media(max-width:600px) and (orientation:portrait){#pilotStage.pilot-expanding{will-change:auto;overflow:visible}.overlay.pilot-desktop-stable #pilotStage::before{transform:none}}
 </style>
 </head>
 <body>
@@ -1206,10 +1209,10 @@ $("pilotReveal").addEventListener("click",()=>{
       desktopSpotifyPrepared=!!musicSession;
     }
     const last=stage.getBoundingClientRect();
-    if(typeof stage.animate==="function"&&last.height>0){
+    if(!window.matchMedia("(max-width: 600px) and (orientation: portrait)").matches&&typeof stage.animate==="function"&&last.height>0){
       const timing={duration:900,easing:"cubic-bezier(.22,.61,.36,1)",fill:"both"};
       pilotExpansion=stage.animate([{height:first.height+"px"},{height:last.height+"px"}],timing);
-      pilotExpansion.onfinish=()=>{if(pilotExpansion){pilotExpansion.cancel();pilotExpansion=null;}stage.classList.remove("pilot-expanding","pilot-height-expanding");};
+      pilotExpansion.onfinish=()=>{const portrait=window.matchMedia("(max-width: 600px) and (orientation: portrait)").matches;const before=portrait?stage.getBoundingClientRect().top:0;if(pilotExpansion){pilotExpansion.cancel();pilotExpansion=null;}stage.classList.remove("pilot-expanding","pilot-height-expanding");if(portrait){const delta=stage.getBoundingClientRect().top-before;if(Math.abs(delta)>1){if(document.body.classList.contains("native-door-scroll"))window.scrollBy(0,delta);else overlay.scrollTop+=delta;}}};
     }else stage.classList.remove("pilot-expanding","pilot-height-expanding");
   },400);
   pilotLater(()=>{
