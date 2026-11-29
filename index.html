@@ -667,6 +667,34 @@ body.native-door-scroll{max-width:100%;overflow-x:clip!important;overflow-y:visi
 body.native-door-scroll .overlay.visible{width:100%;max-width:100%;min-width:0;overflow-x:clip;overflow-y:visible}
 /* 06.2.0.71 – Safari color harmony */
 html{background:linear-gradient(to bottom,#254b43,#081b25) fixed}
+
+/* 06.2.0.77 – isolated musical epilogue */
+#epilogueEntry[hidden]{display:none!important} #epilogueDialog{box-sizing:border-box;width:min(94vw,960px);max-height:92vh;max-height:92dvh;overflow:auto;background:#102b26;color:#f9df9e;border:1px solid #dfb979;border-radius:18px;text-align:center;padding:clamp(10px,2vw,24px)} #epilogueDialog::backdrop{background:#071813e8} #epilogueArt{position:relative;isolation:isolate} #epilogueArt img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:contain;border-radius:12px} #epilogueMagic{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:12px} #epilogueMagic.active{animation:epilogueVeil 2.4s both;background:radial-gradient(ellipse,#ffe8a5 0%,#b88436b0 45%,transparent 85%)} #epilogueMagic span{position:absolute;color:#fff4c4;text-shadow:0 0 8px gold;animation:epilogueDust 2s both} @keyframes epilogueVeil{0%{opacity:1}60%{opacity:.65}100%{opacity:0}} @keyframes epilogueDust{0%{opacity:0;transform:translate(0,0)}30%{opacity:1}100%{opacity:0;transform:translate(var(--ex),var(--ey))}} .epilogueLinks{display:flex;justify-content:center;gap:12px;margin:12px 0;flex-wrap:wrap}.epilogueLinks a,#epilogueBack,#epilogueEntry{padding:12px 20px;border:1px solid #dfb979;border-radius:12px;background:#183c30;color:#fff1c8;text-decoration:none}.epilogueLinks a:focus-visible,#epilogueBack:focus-visible,#epilogueEntry:focus-visible{outline:3px solid #fff4c4} @media(prefers-reduced-motion:reduce){#epilogueMagic{display:none}}
+ 
+#epilogueArt .epilogueLinks{position:absolute;inset:0;margin:0;display:block;pointer-events:none}
+#epilogueArt .epilogueLinks a{position:absolute;display:block;box-sizing:border-box;padding:0;border:0;background:transparent;color:transparent;font-size:0;pointer-events:auto;border-radius:999px}
+#epilogueArt .epilogueLinks a:first-child{left:29.1%;top:80.5%;width:27.5%;height:10.7%}
+#epilogueArt .epilogueLinks a:last-child{left:56.9%;top:80.5%;width:30.8%;height:10.7%}
+#epilogueArt .epilogueLinks a:hover{box-shadow:0 0 16px #ffe4a0}
+#epilogueBack{margin-top:12px}
+ 
+#epilogueMagic.active::before,#epilogueMagic.active::after{content:"";position:absolute;inset:-25%;background:radial-gradient(ellipse at 30% 45%,#fff0bdcc,transparent 48%),radial-gradient(ellipse at 70% 55%,#c18a48bb,transparent 50%);filter:blur(18px);animation:epilogueSmoke 2.4s ease-out both}
+#epilogueMagic.active::after{animation-direction:alternate;transform:rotate(25deg);mix-blend-mode:screen}
+#epilogueMagic span{z-index:1}
+@keyframes epilogueSmoke{0%{opacity:1;transform:scale(.8) rotate(-12deg)}55%{opacity:.85}100%{opacity:0;transform:scale(1.45) rotate(18deg)}}
+ 
+/* Mobile Christmas finale: reserve both corner controls, preserve artwork and animation. */
+@media(max-width:600px){
+ .panel.finale h2#doorTitle{margin:8px 52px 16px;font-size:clamp(20px,5.5vw,27px);line-height:1.22;overflow-wrap:normal;text-wrap:balance}
+ .panel.finale h2#doorTitle::before,.panel.finale h2#doorTitle::after{margin:0 .25em}
+ .panel.finale .scene,.panel.finale .scene.curtain-open{margin-top:42px;margin-bottom:42px}
+}
+ 
+@media(max-width:600px) and (orientation:portrait){
+ .panel.finale h2#doorTitle{margin:46px 0 16px;white-space:nowrap;text-wrap:nowrap;font-size:clamp(15px,5.5vw,27.5px);line-height:1.25;text-align:center;letter-spacing:-.02em}
+ .panel.finale h2#doorTitle::before,.panel.finale h2#doorTitle::after{margin:0 .45em}
+}
+body:has(#overlay.visible) #epilogueEntry{display:none!important}
 </style>
 </head>
 <body>
@@ -708,6 +736,8 @@ setTimeout(()=>document.body.classList.remove("welcome"),5000);
 
 <div class="calendar-flourish" aria-hidden="true"><span>✧</span><span>♡</span><span>✧</span></div>
 <main id="calendar" class="calendar"></main>
+<div style="text-align:center"><button id="epilogueEntry" hidden type="button">Unsere musikalische Reise ♡</button></div>
+<dialog id="epilogueDialog" aria-labelledby="epilogueTitle"><h2 id="epilogueTitle">Unsere Playlist für Waja</h2><div id="epilogueArt"><img src="Bilder/epilogue.png" alt="Sissi und George – Unsere Playlist für Waja" loading="lazy"><div id="epilogueMagic" aria-hidden="true"></div><div class="epilogueLinks"><a href="https://open.spotify.com/playlist/6q9Ku5xn0B5YVEhiiqGy7a" target="_blank" rel="noopener noreferrer">Spotify</a><a href="https://youtube.com/playlist?list=PLIF2nUiMyNE4" target="_blank" rel="noopener noreferrer">YouTube</a></div></div><button id="epilogueBack" type="button">Zum Adventskalender</button></dialog>
 <div class="calendar-flourish lower" aria-hidden="true"><span>✧</span><span>♡</span><span>✧</span></div>
 
 <div id="overlay" class="overlay"
@@ -759,7 +789,7 @@ setTimeout(()=>document.body.classList.remove("welcome"),5000);
 
     <div class="navigation">
       <button id="prevDoor" onclick="navigate(-1)">← Zurück</button>
-      <button id="nextDoor" onclick="if(current===23)closeDoor();else navigate(1)">Weiter →</button>
+      <button id="nextDoor" onclick="if(current===23)finishEpilogueDoor();else navigate(1)">Weiter →</button>
     </div>
   </section>
 </div>
@@ -1210,6 +1240,7 @@ function available(day) {
 }
 
 function renderCalendar() {
+  syncEpilogueEntry();
   $("calendar").innerHTML = "";
   scenes.forEach((scene,i) => {
     const day = i+1;
@@ -1323,7 +1354,7 @@ function openDoor(i, preserveLandscapePosition=false) {
   renderPilot();
   $("prevDoor").disabled = i===0 || !available(i);
   $("nextDoor").disabled = pilotLocked() || (i!==23 && !available(i+2));
-  $("nextDoor").textContent = i===23 ? "Zum Adventskalender" : "Weiter →";
+  $("nextDoor").textContent = i===23 ? "Zum musikalischen Finale ✨" : "Weiter →";
   opened.add(i);
   renderCalendar();
 
@@ -1615,6 +1646,13 @@ document.addEventListener("keydown",e => {
   if (e.key==="ArrowRight") navigate(1);
 });
 
+// 06.2.0.77 – separate completion state per mode.
+const epilogueUnlocked={preview:false,christmas:false};
+for(const mode of Object.keys(epilogueUnlocked)){try{epilogueUnlocked[mode]=localStorage.getItem("advent-epilogue-2026-"+mode)==="1";}catch(e){}}
+function syncEpilogueEntry(){ $("epilogueEntry").hidden=!epilogueUnlocked[pilotMode()]||!available(24); }
+function finishEpilogueDoor(){if(current!==23||pilotLocked()||!imageReady||!available(24))return;const mode=pilotMode();epilogueUnlocked[mode]=true;try{localStorage.setItem("advent-epilogue-2026-"+mode,"1");}catch(e){}closeDoor();syncEpilogueEntry();openEpilogue();}
+function openEpilogue(){if(!epilogueUnlocked[pilotMode()]||!available(24))return;const dialog=$("epilogueDialog"),magic=$("epilogueMagic");if(dialog.open)return;magic.replaceChildren();magic.classList.remove("active");dialog.showModal();if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches){for(let k=0;k<100;k++){const p=document.createElement("span");p.textContent=k%7?"·":"✦";p.style.left=(35+k*37%30)+"%";p.style.top=(35+k*23%30)+"%";p.style.setProperty("--ex",Math.cos(k*2.399)*320+"px");p.style.setProperty("--ey",Math.sin(k*2.399)*220+"px");p.style.animationDelay=(k%13*.035)+"s";p.style.fontSize=(k%7?8+k%9:14+k%8)+"px";magic.appendChild(p);}void magic.offsetWidth;magic.classList.add("active");}}
+$("epilogueEntry").addEventListener("click",openEpilogue);$("epilogueBack").addEventListener("click",()=>$("epilogueDialog").close());$("epilogueDialog").addEventListener("close",()=>{$("epilogueMagic").replaceChildren();$("epilogueMagic").classList.remove("active");$("epilogueEntry").focus();});
 renderCalendar();
 if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
   for(let layer=0;layer<2;layer++){
