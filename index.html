@@ -682,6 +682,13 @@ html{background:linear-gradient(to bottom,#254b43,#081b25) fixed}
 #epilogueMagic.active::after{animation-direction:alternate;transform:rotate(25deg);mix-blend-mode:screen}
 #epilogueMagic span{z-index:1}
 @keyframes epilogueSmoke{0%{opacity:1;transform:scale(.8) rotate(-12deg)}55%{opacity:.85}100%{opacity:0;transform:scale(1.45) rotate(18deg)}}
+ 
+/* Mobile Christmas finale: reserve both corner controls, preserve artwork and animation. */
+@media(max-width:600px){
+ .panel.finale h2#doorTitle{margin:8px 52px 16px;font-size:clamp(20px,5.5vw,27px);line-height:1.22;overflow-wrap:normal;text-wrap:balance}
+ .panel.finale h2#doorTitle::before,.panel.finale h2#doorTitle::after{margin:0 .25em}
+ .panel.finale .scene.curtain-open{margin-top:42px;margin-bottom:42px}
+}
 </style>
 </head>
 <body>
