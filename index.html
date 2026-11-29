@@ -1329,7 +1329,7 @@ function openDoor(i, preserveLandscapePosition=false) {
   renderPilot();
   $("prevDoor").disabled = i===0 || !available(i);
   $("nextDoor").disabled = pilotLocked() || (i!==23 && !available(i+2));
-  $("nextDoor").textContent = i===23 ? "Zum Adventskalender" : "Weiter →";
+  $("nextDoor").textContent = i===23 ? "Zum musikalischen Finale ✨" : "Weiter →";
   opened.add(i);
   renderCalendar();
 
