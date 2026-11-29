@@ -1,0 +1,1676 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="theme-color" content="#254b43">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sissi & George – Unser Adventskalender</title>
+<link rel="preload" as="image" href="Bilder/Titelbild.png" fetchpriority="high">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&amp;family=Cormorant+Garamond:ital,wght@0,600;1,600&amp;family=Lora:wght@400;500&amp;display=swap">
+<style>
+:root {
+  --red:#a51f39;
+  --gold:#f4d18a;
+  --cream:#fff7e9;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  font-family:system-ui,Arial,sans-serif;
+  color:var(--cream);
+  background:
+    radial-gradient(ellipse at top,#345f5a,#112c35 60%,#081b25);
+  min-height:100vh;
+}
+header {
+  text-align:center;
+  padding:36px 15px 15px;
+}
+h1 {
+  font-family:Georgia,serif;
+  font-size:clamp(29px,6vw,52px);
+  color:var(--gold);
+  margin:0;
+}
+header p { line-height:1.6; }
+.controls {
+  text-align:center;
+  margin:16px auto 24px;
+}
+button, a.music {
+  cursor:pointer;
+  font:inherit;
+  border:0;
+  border-radius:12px;
+  padding:12px 16px;
+}
+button:focus-visible, a:focus-visible {
+  outline:3px solid var(--gold);
+  outline-offset:3px;
+}
+.controls button {
+  background:#fff2d5;
+  color:#25373a;
+}
+.calendar {
+  max-width:1050px;
+  margin:0 auto 50px;
+  padding:12px;
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:12px;
+}
+.door {
+  min-height:130px;
+  color:var(--gold);
+  background:linear-gradient(145deg,#ad3046,#65182c);
+  border:2px solid #dfb979;
+  box-shadow:0 5px 14px #0005;
+  position:relative;
+  transition:transform .2s;
+}
+.door:hover { transform:translateY(-3px); }
+.door .number {
+  font: bold clamp(27px,5vw,45px) Georgia,serif;
+}
+.door .symbol {
+  display:block;
+  font-size:26px;
+  margin-top:8px;
+}
+.door.opened {
+  background:linear-gradient(145deg,#426d63,#21453f);
+}
+.door.locked {
+  opacity:.55;
+}
+.overlay {
+  position:fixed;
+  inset:0;
+  z-index:10;
+  background:#06151eea;
+  display:none;
+  overflow:auto;
+  padding:20px 12px;
+}
+.overlay.visible { display:block; }
+.panel {
+  position:relative;
+  max-width:650px;
+  margin:20px auto;
+  padding:24px;
+  text-align:center;
+  background:#173b40;
+  border:2px solid var(--gold);
+  border-radius:22px;
+}
+.close {
+  position:absolute;
+  top:10px;
+  right:10px;
+  background:#fff2d5;
+  color:#203b3a;
+}
+.panel h2 { color:var(--gold); }
+.scene {
+  min-height:220px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  background:linear-gradient(145deg,#54766d,#253d55);
+  border-radius:15px;
+  margin:20px 0;
+  padding:15px;
+  overflow:hidden;
+}
+.scene img {
+  max-width:100%;
+  max-height:440px;
+  object-fit:contain;
+  border-radius:10px;
+}
+.placeholder { font-size:65px; }
+.message {
+  font-family:Georgia,serif;
+  font-size:21px;
+  line-height:1.5;
+}
+.music-links {
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:12px;
+  margin:20px 0;
+}
+a.music {
+  display:inline-block;
+  color:white;
+  text-decoration:none;
+  font-weight:bold;
+}
+.spotify { background:#167c42; }
+.youtube { background:#c7252e; }
+.reveal {
+  display:none;
+  padding:15px;
+  background:#fff1d9;
+  color:#25383a;
+  border-radius:12px;
+  line-height:1.6;
+}
+.reveal.visible { display:block; }
+.navigation {
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  margin-top:20px;
+}
+.navigation button {
+  background:#f1d39a;
+  color:#263b3a;
+}
+footer {
+  text-align:center;
+  padding:20px;
+  color:#e6d7b9;
+}
+@media(max-width:600px) {
+  .calendar { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .door { min-height:105px; }
+  .panel { padding:17px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  * { transition:none !important; }
+}
+.scene { position:relative; perspective:850px; overflow:visible; isolation:isolate; margin:32px 12px 42px; border:2px solid var(--gold); box-shadow:inset 0 0 35px #0009; }
+.scene img { position:relative; z-index:1; transform-origin:center center; animation:pop-scene 2.4s cubic-bezier(.2,.7,.2,1) both; box-shadow:0 12px 28px #0007; }
+.door-cover { position:absolute; inset:0; z-index:3; pointer-events:none; perspective:850px; transform-style:preserve-3d; }
+.curtain { position:absolute; top:0; bottom:0; width:50.2%; background:linear-gradient(180deg,#ffffff22,transparent 30%,#0005),repeating-linear-gradient(90deg,#3b0718 0%,#721027 7%,#b43b51 15%,#d15a68 19%,#85152f 26%,#3b0718 33%); box-shadow:0 8px 20px #0009,inset 0 -5px #dfb979; border-top:4px solid #dfb979; }
+.curtain.left { left:0; border-radius:12px 0 0 12px; transform-origin:left center; animation:curtain-left 1.65s cubic-bezier(.4,0,.2,1) forwards; }
+.curtain.right { right:0; border-radius:0 12px 12px 0; transform-origin:right center; animation:curtain-right 1.65s cubic-bezier(.4,0,.2,1) forwards; }
+.door-face { position:absolute; inset:0; display:grid; place-items:center; color:var(--gold); font:bold 52px Georgia,serif; text-shadow:0 3px 8px #000; animation:curtain-number .5s ease forwards; }
+@keyframes curtain-number { 0%,25% { opacity:1; } 100% { opacity:0; } }
+@keyframes curtain-left { 0%,12% { transform:translateZ(18px) scaleX(1); } 85% { opacity:1; } 100% { transform:translateX(-12%) translateZ(35px) rotateY(-20deg) scaleX(.10); opacity:0; } }
+@keyframes curtain-right { 0%,12% { transform:translateZ(18px) scaleX(1); } 85% { opacity:1; } 100% { transform:translateX(12%) translateZ(35px) rotateY(20deg) scaleX(.10); opacity:0; } }
+@keyframes pop-scene { 0%,15% { transform:translateZ(-160px) scale(.78); filter:brightness(.45); } 60% { transform:translateZ(0) scale(.98); filter:brightness(1); } 85% { transform:translateZ(45px) scale(1.12); } 100% { transform:translateZ(25px) scale(1.10); filter:brightness(1); } }
+@media(max-width:600px) { .scene { margin:28px 8px 36px; } .scene img { max-width:92%; } }
+@media(prefers-reduced-motion:reduce) { .scene .door-cover { display:none; } .scene img { animation:none !important; } }
+
+.scene { background:radial-gradient(ellipse at 50% 0%,#e7c77977,transparent 70%),linear-gradient(145deg,#54766d,#253d55); }
+.scene .door-cover { z-index:0; animation:curtain-layer 1.65s step-end forwards; }
+@keyframes curtain-layer { from { z-index:3; } to { z-index:0; } }
+@keyframes curtain-left { 0%,12% { transform:translateZ(18px) scaleX(1); } 100% { transform:translateX(-5%) rotateY(-12deg) scaleX(.18); opacity:1; } }
+@keyframes curtain-right { 0%,12% { transform:translateZ(18px) scaleX(1); } 100% { transform:translateX(5%) rotateY(12deg) scaleX(.18); opacity:1; } }
+.scene img { --rx:0deg; --ry:0deg; }
+.scene img.pop-ready { animation:none; transform:translateZ(25px) scale(1.10) rotateX(var(--rx)) rotateY(var(--ry)); transition:transform .25s ease; }
+.spark { position:absolute; left:50%; top:50%; z-index:4; pointer-events:none; color:#ffdf91; text-shadow:0 0 9px #ffca60; animation:spark-out 2s ease-out both; }
+@keyframes spark-out { 0% { transform:translate(0,0) scale(.3); opacity:0; } 20% { opacity:1; } 100% { transform:translate(var(--dx),var(--dy)) scale(.7); opacity:0; } }
+.door.opened .symbol { animation:heart-glow 2.8s ease-in-out infinite; }
+@keyframes heart-glow { 50% { transform:scale(1.13); filter:drop-shadow(0 0 7px #f4d18a); } }
+.snow-layer { position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:0; }
+.snow-layer.front { z-index:11; }
+.snowflake { position:absolute; top:-25px; color:#fff7e9; animation:snow-fall linear infinite; }
+@keyframes snow-fall { to { transform:translate(35px,calc(100vh + 50px)); } }
+header,.controls,.calendar,footer { position:relative; }
+.panel.finale { box-shadow:0 0 45px #f4d18a66; }
+.panel .message { animation:message-in 2.8s ease both; }
+@keyframes message-in { 0%,55% { opacity:0; transform:translateY(8px); } 100% { opacity:1; transform:none; } }
+@media(prefers-reduced-motion:reduce) { .snow-layer,.spark { display:none; } .door.opened .symbol,.panel .message { animation:none; } .scene img.pop-ready { transform:none; } }
+
+/* Festive proscenium ornaments, outside the image area. */
+.scene { margin-top:44px; margin-bottom:52px; }
+.scene .door-cover { animation:none; z-index:3; }
+@keyframes curtain-left { 0%,12% { transform:translateZ(18px) scaleX(1); opacity:1; } 80% { opacity:1; } 100% { transform:translateX(-12%) rotateY(-20deg) scaleX(.08); opacity:0; } }
+@keyframes curtain-right { 0%,12% { transform:translateZ(18px) scaleX(1); opacity:1; } 80% { opacity:1; } 100% { transform:translateX(12%) rotateY(20deg) scaleX(.08); opacity:0; } }
+.stage-ornament { position:absolute; left:50%; width:min(94%,420px); height:34px; z-index:5; pointer-events:none; transform:translateX(-50%) translateZ(12px); filter:drop-shadow(0 4px 4px #0008); }
+.stage-ornament.top { top:-24px; }
+.stage-ornament.bottom { bottom:-25px; height:29px; }
+.stage-ornament svg { display:block; width:100%; height:100%; overflow:visible; }
+@media(max-width:600px) { .scene { margin-top:38px; margin-bottom:44px; } .stage-ornament { height:27px; } .stage-ornament.top { top:-20px; } .stage-ornament.bottom { bottom:-21px; height:24px; } }
+
+@keyframes pop-scene { 0%,15% { transform:translateZ(-160px) scale(.78); filter:brightness(.45); } 100% { transform:translateZ(25px) scale(1.10); filter:brightness(1); } }
+.scene img { animation-timing-function:cubic-bezier(.22,.61,.36,1); }
+.stage-ornament { height:48px; width:min(98%,460px); }
+.stage-ornament.top { top:-32px; }
+.stage-ornament.bottom { bottom:-33px; height:44px; }
+@media(max-width:600px) { .stage-ornament { height:36px; } .stage-ornament.top { top:-25px; } .stage-ornament.bottom { bottom:-26px; height:34px; } }
+.hero-photo { display:block; width:min(100%,540px); height:auto; margin:22px auto 18px; border:3px solid #dfb979; border-radius:16px; box-shadow:0 0 0 4px #dfb97933,0 12px 35px #0007; box-sizing:border-box; } .hero-photo[hidden] { display:none; } .hero-photo {aspect-ratio:1402 / 1122;object-fit:contain} .hero-photo:not(.hero-loaded) {visibility:hidden} .hero-title { font:italic clamp(22px,4vw,36px) Georgia,serif; color:#f4d18a; margin:20px 0 12px; text-shadow:0 2px 8px #0007; }
+
+.hero-photo { width:min(90%,480px); height:auto; border:0; border-radius:0; box-shadow:none; background:transparent; filter:drop-shadow(0 0 16px #e9b85b44); animation:hero-float 6s ease-in-out infinite; }
+@keyframes hero-float { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-5px); } }
+@media(prefers-reduced-motion:reduce) { .hero-photo { animation:none; } }
+
+body { background:radial-gradient(ellipse at 50% 12%,#d9b67519,transparent 32%),radial-gradient(ellipse at 15% 45%,#d9b6750c,transparent 24%),radial-gradient(ellipse at 85% 70%,#d9b6750d,transparent 25%),linear-gradient(155deg,#254b43,#102e32 55%,#081b25); }
+header { padding-top:28px; }
+header h1 { letter-spacing:.025em; text-shadow:0 2px 1px #704b26,0 5px 18px #0005; }
+.hero-photo { width:min(90%,510px); margin:12px auto 14px; }
+.hero-title { font-weight:normal; letter-spacing:.025em; margin:12px 0 8px; }
+header p { color:#f5e5c8; font-size:15px; margin:8px 0; }
+.controls { margin:12px auto 18px; }
+.calendar { gap:14px; margin-bottom:8px; }
+.calendar-flourish { display:flex; align-items:center; justify-content:center; gap:14px; max-width:620px; margin:0 auto; padding:0 18px; color:#dfb979; font:26px Georgia,serif; }
+.calendar-flourish::before,.calendar-flourish::after { content:""; flex:1; height:1px; background:linear-gradient(90deg,transparent,#dfb979); }
+.calendar-flourish::after { transform:rotate(180deg); }
+.calendar-flourish.lower { margin-bottom:24px; }
+.door { background:radial-gradient(ellipse at 25% 10%,#ffffff18,transparent 55%),linear-gradient(145deg,#a32b44,#74172d 60%,#4e1022); border:2px solid #dfb979; box-shadow:inset 0 2px 3px #fff2,inset 0 -5px 9px #0004,0 6px 0 #43251c,0 10px 16px #0006; transition:transform .25s,box-shadow .25s; }
+.door::before { content:""; position:absolute; inset:5px; border:1px solid #e7c58088; border-radius:7px; pointer-events:none; }
+.door::after { content:""; position:absolute; inset:8px; pointer-events:none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cpath d='M2 25V2H25M5 17Q5 5 17 5M5 10Q14 10 10 5' fill='none' stroke='%23e7c580' stroke-width='1.2'/%3E%3C/svg%3E") top left/23px 23px no-repeat; }
+.door .number { text-shadow:0 2px 1px #70451f,0 3px 7px #0007; }
+.door:not(:disabled):hover { transform:translateY(-4px); box-shadow:inset 0 0 20px #f4d18a22,0 7px 0 #43251c,0 0 22px #f4d18a55; }
+.door.opened { background:linear-gradient(145deg,#426d63,#21453f); }
+.door:last-child:not(.opened) { background:radial-gradient(ellipse at 50% 30%,#bd5260,#781b31 65%,#4e1022); border-color:#ffe6a0; box-shadow:inset 0 0 18px #f4d18a33,0 6px 0 #43251c,0 0 19px #f4d18a44; }
+@media(max-width:600px) { .calendar { gap:10px; } .door::after { background-size:15px 15px; } .door::before { inset:4px; } }
+
+header h1 { display:flex; align-items:center; justify-content:center; gap:clamp(8px,2vw,22px); }
+.name-heart { width:clamp(22px,4vw,38px); height:auto; flex-shrink:0; color:#e7c580; filter:drop-shadow(0 2px 5px #e7c58033); }
+header .hero-tagline { font:italic clamp(16px,2.4vw,20px)/1.5 Georgia,serif; color:#f4d18a; margin:14px auto 8px; }
+header .hero-intro { max-width:560px; margin:8px auto 14px; font-size:clamp(14px,2vw,16px); line-height:1.65; color:#f5e5c8; }
+.controls button { background:linear-gradient(145deg,#f8e6b9,#dfb979); border:1px solid #ffe4a0; color:#25373a; font-size:14px; box-shadow:0 3px 10px #0004; }
+footer .dedication { font:italic 25px Georgia,serif; color:#f4d18a; margin:0 0 12px; }
+footer p { line-height:1.65; margin:0; }
+
+body { font-family:Lora,Georgia,serif; }
+header h1 { font-family:Cinzel,Georgia,serif; font-weight:700; font-size:clamp(25px,5vw,48px); }
+.hero-title,header .hero-tagline,footer .dedication { font-family:"Cormorant Garamond",Georgia,serif; font-weight:600; }
+.hero-title { font-size:clamp(28px,4vw,42px); }
+header .hero-tagline { font-size:clamp(19px,2.6vw,25px); }
+header .hero-intro,footer p { font-size:clamp(15px,2vw,17px); }
+.door::after { background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2030%2030%22%3E%3Cg%20transform%3D%22translate(0%200)%20scale(1%201)%22%3E%3Cpath%20d%3D%22M2%2027V2H27M5%2020Q5%205%2020%205M5%2012Q15%2012%2012%205M8%208Q18%208%208%2018%22%20fill%3D%22none%22%20stroke%3D%22%23e7c580%22%20stroke-width%3D%221.1%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") top left/23px 23px no-repeat,url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2030%2030%22%3E%3Cg%20transform%3D%22translate(30%200)%20scale(-1%201)%22%3E%3Cpath%20d%3D%22M2%2027V2H27M5%2020Q5%205%2020%205M5%2012Q15%2012%2012%205M8%208Q18%208%208%2018%22%20fill%3D%22none%22%20stroke%3D%22%23e7c580%22%20stroke-width%3D%221.1%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") top right/23px 23px no-repeat,url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2030%2030%22%3E%3Cg%20transform%3D%22translate(0%2030)%20scale(1%20-1)%22%3E%3Cpath%20d%3D%22M2%2027V2H27M5%2020Q5%205%2020%205M5%2012Q15%2012%2012%205M8%208Q18%208%208%2018%22%20fill%3D%22none%22%20stroke%3D%22%23e7c580%22%20stroke-width%3D%221.1%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") bottom left/23px 23px no-repeat,url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2030%2030%22%3E%3Cg%20transform%3D%22translate(30%2030)%20scale(-1%20-1)%22%3E%3Cpath%20d%3D%22M2%2027V2H27M5%2020Q5%205%2020%205M5%2012Q15%2012%2012%205M8%208Q18%208%208%2018%22%20fill%3D%22none%22%20stroke%3D%22%23e7c580%22%20stroke-width%3D%221.1%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") bottom right/23px 23px no-repeat; }
+.door { background:repeating-linear-gradient(115deg,#ffffff03 0px,#ffffff03 1px,transparent 1px,transparent 4px),radial-gradient(ellipse at 25% 10%,#ffffff20,transparent 65%),linear-gradient(145deg,#a32b44,#74172d 60%,#4e1022); }
+.door.opened { background:linear-gradient(145deg,#426d63,#21453f); }
+.door:last-child:not(.opened) { background:radial-gradient(ellipse at 50% 30%,#b9585f,#781b31 65%,#4e1022); border-color:#ffe6a0; }
+.door:last-child .number::before { content:"♛"; display:block; font-size:18px; line-height:1; color:#ffe6a0; }
+.side-evergreen { position:fixed; top:12vh; width:clamp(65px,9vw,140px); height:70vh; pointer-events:none; z-index:0; opacity:.7; }
+.side-evergreen.left { left:0; }
+.side-evergreen.right { right:0; transform:scaleX(-1); }
+.side-evergreen svg { width:100%; height:100%; }
+@media(max-width:1300px) { .side-evergreen { display:none; } }
+@media(max-width:600px) { .door::after { background-size:15px 15px; } }
+@keyframes welcome-in { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+@keyframes hero-welcome { from { opacity:0; filter:drop-shadow(0 0 35px #f4d18a99); transform:scale(.96); } to { opacity:1; filter:drop-shadow(0 0 16px #e9b85b44); transform:none; } }
+body.welcome-pending header,body.welcome-pending .door {visibility:hidden}
+body.welcome .hero-photo { animation:hero-welcome .8s .5s ease-out both,hero-float 6s 1.3s ease-in-out infinite; }
+body.welcome header h1,body.welcome .hero-year { animation:welcome-in .8s ease both; }
+body.welcome .hero-title,body.welcome .hero-tagline,body.welcome .hero-intro { animation:welcome-in .8s 1.3s ease both; }
+body.welcome .riddle-invitation { animation:welcome-in .7s 2.1s ease both; }
+body.welcome .door { animation:welcome-in .65s ease both; animation-delay:calc(2.8s + var(--door-index,0)*.065s); }
+@media(prefers-reduced-motion:reduce) { body.welcome .hero-photo,body.welcome header h1,body.welcome .hero-title,body.welcome .hero-tagline,body.welcome .hero-intro,body.welcome .hero-year,body.welcome .riddle-invitation,body.welcome .door { animation:none; } }
+
+.panel { background:radial-gradient(ellipse at top,#31534b,#153630 65%,#102b30); border:1px solid #dfb979; box-shadow:0 0 0 4px #dfb97922,0 18px 65px #0009; padding:30px 28px; }
+.panel h2 { font:600 clamp(24px,4vw,34px)/1.3 "Cormorant Garamond",Georgia,serif; margin:12px 38px 24px; }
+.panel h2::before,.panel h2::after { content:"♡"; color:#dfb979; font-size:.65em; margin:0 .55em; }
+.panel .scene { border:1px solid transparent; background:transparent!important; box-shadow:none; }
+.panel .scene img { outline:none!important; border:0; border-radius:0; box-shadow:none; }
+.panel .scene img.pop-ready {transform:scale(1.10);transition:none}
+.panel .scene.curtain-open {border-color:transparent!important;box-shadow:none!important;background:none!important}
+.panel .scene.curtain-open img {outline:none!important}
+/* Keep the decorative pseudo-elements visible after opening. */
+.panel.opening-skipped .message {animation:none!important;opacity:1;transform:none}
+.panel .stage-ornament { display:none; }
+.panel .scene::before,.panel .scene::after { content:"✧ ─── ♡ ─── ✧"; position:absolute; left:50%; transform:translateX(-50%); color:#dfb979; white-space:nowrap; font:18px Georgia,serif; pointer-events:none; }
+.panel .scene::before { top:-30px; }
+.panel .scene::after { bottom:-32px; }
+.panel .message { font:600 italic clamp(23px,3.5vw,30px)/1.4 "Cormorant Garamond",Georgia,serif; color:#fff0d0; margin:24px auto; }
+.music-divider { color:#dfb979; letter-spacing:.35em; font-size:16px; }
+.music-heading { font:600 italic 25px "Cormorant Garamond",Georgia,serif; color:#f4d18a; margin:12px 0; }
+.panel .music-links { margin:14px 0; }
+.panel a.music { min-width:125px; border:1px solid #dfb979; border-radius:9px; font-weight:500; box-shadow:0 4px 10px #0004; }
+.panel .spotify { background:linear-gradient(145deg,#245e46,#143c30); }
+.panel .youtube { background:linear-gradient(145deg,#a32b44,#65182c); }
+.panel #musicPreference { font-size:13px; color:#e5d3af; }
+.panel #forgetMusic { background:transparent; color:#f4d18a; border:1px solid #dfb97966; font-size:13px; }
+.panel .navigation { border-top:1px solid #dfb97944; padding-top:18px; }
+.panel .navigation button,.panel .close { background:linear-gradient(145deg,#f8e6b9,#dfb979); color:#25373a; border:1px solid #ffe4a0; border-radius:9px; font-size:14px; }
+.panel .navigation button:disabled { opacity:.35; cursor:default; }
+.panel.finale { border-color:#ffe4a0; box-shadow:0 0 0 4px #dfb97944,0 0 55px #f4d18a55; }
+.panel.finale .scene::before,.panel.finale .scene::after { content:"✧ ─── ♛ ─── ✧"; }
+@media(max-width:600px) { .panel { padding:20px 14px; } .panel h2 { margin:12px 30px 24px; } .panel .scene { margin-left:8px; margin-right:8px; } }
+
+.panel .scene::before { top:-39px; }
+.panel .scene::after { bottom:-42px; }
+.panel .scene { margin-top:52px; margin-bottom:65px; }
+.message-heart { width:1.1em; height:1.1em; vertical-align:-.17em; margin-left:.35em; filter:drop-shadow(0 2px 4px #d9b67566); }
+.panel a.music { display:inline-flex; align-items:center; justify-content:center; gap:9px; }
+.panel a.music svg { width:22px; height:22px; flex-shrink:0; }
+.panel .close { width:38px; height:38px; padding:0; display:grid; place-items:center; }
+.snow-layer.front { z-index:0; }
+.living-frame { position:absolute; inset:-5px; border-radius:18px; pointer-events:none; z-index:4; animation:frame-glimmer 5s 2.5s ease-in-out both; }
+@keyframes frame-glimmer { 0%,100% { box-shadow:0 0 0 1px transparent; } 45% { box-shadow:0 0 0 1px #ffe4a0,0 0 22px #f4d18a88; } }
+.frame-star { position:absolute; color:#fff0b0; text-shadow:0 0 10px #ffd369; opacity:0; animation:corner-glimmer 3s 2.6s ease-in-out both; }
+.corner-0 { top:-9px; left:-5px; }.corner-1 { top:-9px; right:-5px; animation-delay:3.1s; }.corner-2 { bottom:-9px; right:-5px; animation-delay:3.6s; }.corner-3 { bottom:-9px; left:-5px; animation-delay:4.1s; }
+@keyframes corner-glimmer { 0%,100% { opacity:0; transform:scale(.5); } 45% { opacity:1; transform:scale(1.2); } }
+.finale-rain { position:absolute; inset:-18px -12px; overflow:hidden; pointer-events:none; z-index:5; }
+.finale-rain span { position:absolute; top:-15px; color:#ffe4a0; text-shadow:0 0 8px #ffcc65; opacity:0; animation:finale-fall 4s ease-out both; }
+@keyframes finale-fall { 0% { opacity:0; transform:translateY(0); } 20% { opacity:.8; } 100% { opacity:0; transform:translateY(55vh); } }
+
+/* Keep the animated frame above the projected image. */
+.panel .scene .living-frame { inset:-9px; z-index:30; transform:translateZ(90px); border:2px solid transparent; animation:visible-frame-glow 3s 2.8s ease-in-out both; }
+@keyframes visible-frame-glow { 0%,100% { border-color:transparent; box-shadow:none; } 35%,65% { border-color:#ffe8a3; box-shadow:0 0 8px #fff1b8,0 0 25px #ffc85c,0 0 45px #eab64e88; } }
+.panel .frame-star { font-size:30px; line-height:1; color:#fff6cc; text-shadow:0 0 6px white,0 0 15px #ffcf59,0 0 25px #ffb62e; animation:visible-corner-star 1.7s ease-in-out both; }
+.panel .corner-0 { top:-15px; left:-15px; animation-delay:4.1s; }
+.panel .corner-1 { top:-15px; right:-15px; animation-delay:4.65s; }
+.panel .corner-2 { bottom:-15px; right:-15px; animation-delay:5.2s; }
+.panel .corner-3 { bottom:-15px; left:-15px; animation-delay:5.75s; }
+@keyframes visible-corner-star { 0%,100% { opacity:0; transform:scale(.5); } 30%,55% { opacity:1; transform:scale(1.15); } }
+
+.panel .scene .living-frame { inset:0; transform:translateZ(90px); border:0; border-radius:15px; overflow:hidden; opacity:1; animation:none; box-shadow:none; }
+.panel .scene .living-frame {z-index:30;transform:none;mask-image:radial-gradient(ellipse closest-side at center,#000 38%,#000c 60%,transparent 100%);-webkit-mask-image:radial-gradient(ellipse closest-side at center,#000 38%,#000c 60%,transparent 100%);animation:mist-envelope 3.5s linear both;clip-path:inset(0 50%);animation-name:mist-envelope, mist-aperture;animation-duration:2.6s,1.15s;animation-timing-function:linear,cubic-bezier(.45,0,.25,1)}
+@keyframes mist-aperture {from{clip-path:inset(0 50%)}to{clip-path:inset(0 0)}}
+.panel .scene .living-frame::before {content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,rgba(255,238,193,.62),rgba(226,177,89,.27) 22%,transparent 68%);animation:mist-first-light 2.6s ease-out both}
+@keyframes mist-first-light {0%{opacity:.85;transform:scale(.3)}35%{opacity:1;transform:scale(.85)}60%{opacity:.8;transform:scale(1.15)}100%{opacity:0;transform:scale(1.5)}}
+.panel .scene .door-cover {z-index:40;transform:translateZ(100px)}
+.panel .scene img {z-index:1}
+.panel .scene > .spark {z-index:31;color:#fff4ce;text-shadow:0 0 4px #fff,0 0 12px #ffe4a0,0 0 24px #e9b957;animation-name:scene-star-flight}
+@keyframes scene-star-flight {0%{transform:translate(0,0) scale(.25);opacity:0}15%{opacity:1;transform:translate(calc(var(--dx)*.12),calc(var(--dy)*.12)) scale(1)}45%{opacity:.7;transform:translate(calc(var(--dx)*.48),calc(var(--dy)*.48)) scale(.75)}75%{opacity:.22;transform:translate(calc(var(--dx)*.82),calc(var(--dy)*.82)) scale(.35)}100%{transform:translate(var(--dx),var(--dy)) scale(.08);opacity:0}}
+.panel .scene .living-frame {visibility:hidden}
+.panel .scene .living-frame.mist-positioned {visibility:visible;border-radius:0}
+.panel .scene .living-frame.mist-positioned {animation-name:mist-envelope,mist-aperture,mist-follow-image;animation-duration:2.6s,1.15s,2.4s;animation-timing-function:linear,cubic-bezier(.45,0,.25,1),cubic-bezier(.35,.05,.22,1)}
+@keyframes mist-follow-image {0%,25%{transform:scale(.62);animation-timing-function:cubic-bezier(.22,.61,.36,1)}100%{transform:scale(1.10)}}
+.panel .scene .living-frame .mist-puff {position:absolute;width:100%;height:85%;left:var(--x);top:var(--y);border-radius:50%;filter:blur(12px);background:radial-gradient(ellipse at 42% 45%,rgba(255,244,218,.58),rgba(245,213,151,.38) 29%,rgba(215,169,94,.20) 49%,transparent 73%);opacity:0;animation:mist-drift calc(2.6s - var(--delay)) var(--delay) linear both}
+@keyframes mist-envelope {0%,58%{opacity:1}78%{opacity:.78}92%{opacity:.28}100%{opacity:0}}
+.panel .scene .living-frame .mist-rotor {position:absolute;inset:0;pointer-events:none;transform-origin:50% 50%;animation:mist-counterclockwise 2.6s linear both}
+@keyframes mist-counterclockwise {from{transform:rotate(0deg)}to{transform:rotate(-125deg)}}
+@keyframes mist-drift {0%{opacity:0;transform:translate(-50%,-50%) scale(.18) rotate(var(--angle))}18%{opacity:.55;transform:translate(-50%,-50%) scale(.52) rotate(var(--angle))}42%{opacity:.42;transform:translate(calc(-50% + var(--mx)*.35),calc(-50% + var(--my)*.35)) scale(1.15, .78) rotate(calc(var(--angle) - 15deg))}75%{opacity:0;transform:translate(calc(-50% + var(--mx)),calc(-50% + var(--my))) scale(1.8,1.25) rotate(calc(var(--angle) - 30deg))}100%{opacity:0}}
+.panel .scene .living-frame .mist-glint {position:absolute;left:var(--x);top:var(--y);width:var(--size);height:var(--size);border-radius:50%;background:#fff4d5;box-shadow:0 0 3px #fff3cc,0 0 8px #ffd67e;opacity:0;animation:mist-twinkle var(--dust-duration,1.25s) var(--delay) ease-in-out both}
+.panel .scene .living-frame .mist-glint:not(.mist-star){background:#ffe5a0;box-shadow:0 0 2px #fff3cc,0 0 5px #eeb344;filter:brightness(var(--dust-brightness,1))}
+.panel .scene .living-frame .mist-glint:nth-child(3n) {animation-timing-function:cubic-bezier(.15,.65,.35,1)}
+.panel .scene .living-frame .mist-glint.mist-star {background:transparent;box-shadow:none;border-radius:0;color:#fff9e9;font-size:calc(var(--size)*3);line-height:1;text-shadow:0 0 3px #fff,0 0 10px #ffe5b1,0 0 18px #e9b957}
+@keyframes mist-twinkle {0%{opacity:0;transform:translate(0,0) scale(.3)}18%{opacity:1;transform:translate(calc(var(--mx)*.16 + var(--bend)*.45),calc(var(--my)*.16)) scale(1.1)}48%{opacity:.9;transform:translate(calc(var(--mx)*.48 + var(--bend)),calc(var(--my)*.48)) scale(1.45)}65%{opacity:1;transform:translate(calc(var(--mx)*.7 + var(--bend)*.65),calc(var(--my)*.7)) scale(1.6);filter:brightness(1.35)}85%{opacity:.55;transform:translate(calc(var(--mx)*.9 + var(--bend)*.2),calc(var(--my)*.9)) scale(.9)}100%{opacity:0;transform:translate(var(--mx),var(--my)) scale(.45)}}
+.panel .scene img {animation-duration:2.4s;animation-name:mist-image-reveal;animation-timing-function:linear}
+@keyframes mist-image-reveal {0%,25%{opacity:0;transform:scale(.62);animation-timing-function:cubic-bezier(.22,.61,.36,1)}45%{opacity:.08}70%{opacity:.25}88%{opacity:.65}100%{opacity:1;transform:scale(1.10)}}
+.panel .scene .curtain.left { animation-duration:1.15s; animation-timing-function:cubic-bezier(.45,0,.25,1); }
+.panel .scene .curtain.right { animation-duration:1.15s; animation-timing-function:cubic-bezier(.45,0,.25,1); }
+.panel .scene .door-cover { animation-duration:1.15s; }
+.panel .scene img { animation-timing-function:cubic-bezier(.35,.05,.22,1); }
+@keyframes message-in { 0%,66.6667% { opacity:0; transform:translateY(5px); } 100% { opacity:1; transform:none; } }
+.panel .message {animation-duration:2.4s}
+@media(prefers-reduced-motion:reduce) { .panel .scene .living-frame::before { animation:none; opacity:0; } }
+
+.overlay { touch-action:pan-y pinch-zoom; }
+.overlay.door-opening {overflow-anchor:none;scroll-behavior:auto}
+#doorTitle:focus {outline:none}
+@media(pointer:coarse) { .scene { touch-action:pan-y pinch-zoom; } }
+
+#musicChoices[hidden]{display:none}
+#musicChoices button{background:#254b43;color:#f4d18a;border:1px solid #dfb979;border-radius:9px;padding:10px 14px}
+#embeddedMusic:empty{display:none}
+#embeddedMusic{margin:14px auto;max-width:480px;color:#e5d3af;font-size:13px}
+#embeddedMusic iframe{display:block;width:100%;border:0;border-radius:12px}
+.spotify-frame{height:152px}
+.youtube-frame{aspect-ratio:16/9;min-height:200px}
+/* Only the Christmas finale letter. */
+.panel.finale .message { font:400 clamp(16px,2.5vw,19px)/1.7 Lora,Georgia,serif; max-width:32em; overflow-wrap:break-word; }
+.panel.finale .message .letter-paragraph { display:block; margin:0 0 1em; }
+.panel.finale .message .letter-paragraph:first-child { font:600 italic clamp(28px,4vw,36px)/1.25 "Cormorant Garamond",Georgia,serif; color:var(--gold); }
+.panel.finale .message .letter-paragraph:nth-child(6),.panel.finale .message .letter-paragraph:last-of-type { font:600 italic clamp(22px,3vw,27px)/1.4 "Cormorant Garamond",Georgia,serif; }
+.panel.finale .message .letter-paragraph:nth-child(7) { font:600 clamp(26px,4vw,32px)/1.3 "Cormorant Garamond",Georgia,serif; color:var(--gold); }
+.panel.finale .message-heart { display:block; width:2em; height:2em; margin:.6em auto 0; }
+/* Musical riddle pilot */
+#riddlePilot[hidden],#pilotMusic[hidden],#pilotHint[hidden],#pilotReveal[hidden],#pilotAnswer[hidden]{display:none!important}
+#riddlePilot.riddle-opening {opacity:0;visibility:hidden;pointer-events:none}
+#pilotStage.saved-opening {opacity:0;visibility:hidden;pointer-events:none}
+#pilotStage.saved-entering {animation:riddle-entrance .6s ease-in-out both;pointer-events:none}
+#pilotStage.saved-opening #embeddedMusic:empty {display:flow-root}
+#pilotStage.saved-opening #embeddedMusic.saved-youtube-slot:empty {min-height:240px;aspect-ratio:16/9}
+@media(prefers-reduced-motion:reduce){#pilotStage.saved-entering{animation:none}}
+#riddlePilot.riddle-entering {animation:riddle-entrance .6s ease-in-out both;pointer-events:none}
+@keyframes riddle-entrance {from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#riddlePilot.riddle-entering{animation:none;pointer-events:auto}}
+#riddlePilot {position:relative;margin:20px auto;padding:18px;border:1px solid #dfb979;border-radius:12px;background:#102b26;color:#fff0d0}
+#riddlePilot h3 {margin:0 0 10px;color:var(--gold);font:600 26px "Cormorant Garamond",Georgia,serif}
+#pilotHints p {text-align:left;padding:12px;border:1px solid #dfb97944;border-radius:8px;line-height:1.6}
+#riddlePilot button {display:block;width:100%;margin:10px 0;background:linear-gradient(145deg,#f8e6b9,#dfb979);color:#153630}
+#riddlePilot #pilotHint {background:transparent;color:var(--gold);border:1px solid #dfb979}
+#pilotAnswer {position:relative;animation:pilot-fade .8s ease both}
+#pilotAnswer svg {display:block;width:72px;margin:12px auto}
+#pilotAnswer p {color:var(--gold);line-height:1.5}
+@keyframes pilot-fade {from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#pilotAnswer{animation:none}}
+/* Door 01 reveal choreography */
+#pilotQuestion[hidden],#pilotHints[hidden]{display:none!important}
+#riddlePilot.solved {margin-bottom:0;border-bottom:0;border-radius:12px 12px 0 0;background:radial-gradient(ellipse at 50% 25%,#d9b67516,transparent 65%),#102b26}
+#riddlePilot.solved + #pilotMusic {margin-top:0;padding:0 18px 18px;border:1px solid #dfb979;border-top:0;border-radius:0 0 12px 12px;background:#102b26}
+#riddlePilot.solved + #pilotMusic .music-heading,#riddlePilot.solved + #pilotMusic #reveal {display:none}
+#riddlePilot.solved + #pilotMusic .music-divider {margin:0 0 14px}
+#pilotAnswer {animation:none}
+#pilotAnswer svg {width:112px;max-width:45%;margin:12px auto 20px;filter:drop-shadow(0 5px 4px #0007) drop-shadow(0 0 18px #f4d18a55)}
+#pilotAnswer .pilot-song {font:600 clamp(26px,4.5vw,36px)/1.2 "Cormorant Garamond",Georgia,serif;margin:8px 0;color:var(--gold)}
+#pilotAnswer .pilot-artist {letter-spacing:.18em;color:#e5d3af;margin:8px 0}
+#pilotAnswer .pilot-caption,#pilotAnswer .pilot-reaction {font:600 italic 22px/1.4 "Cormorant Garamond",Georgia,serif}
+#pilotAnswer .pilot-ornament {color:#dfb979;letter-spacing:.15em}
+#riddlePilot.departing #pilotQuestion,#riddlePilot.departing #pilotHints,#riddlePilot.departing button {animation:pilot-out .4s ease both;pointer-events:none}
+#riddlePilot.celebrating #pilotAnswer svg {animation:pilot-heart .8s ease both}
+#riddlePilot.celebrating .pilot-details {animation:pilot-fade .65s .8s ease both}
+#riddlePilot.celebrating .pilot-reaction {animation:pilot-fade .6s 1.6s ease both}
+#riddlePilot.celebrating .spark {animation-duration:2.8s}
+#pilotMusic.pilot-arriving {animation:pilot-fade .65s ease both}
+@keyframes pilot-out {to{opacity:0;transform:translateY(-5px)}}
+@keyframes pilot-heart {from{opacity:0;transform:scale(.72)}to{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){#riddlePilot *,#pilotMusic.pilot-arriving{animation:none!important}}
+/* Compact default Spotify player for the pilot only */
+#riddlePilot.solved {padding-bottom:8px}
+#riddlePilot.solved .pilot-reaction {margin:12px 0 4px}
+#riddlePilot.solved + #pilotMusic .music-divider {margin:0 0 8px}
+#riddlePilot.solved + #pilotMusic #pilotListening {font:600 italic 23px/1.3 "Cormorant Garamond",Georgia,serif;color:var(--gold);margin:8px 0 14px}
+#pilotListening[hidden]{display:none!important}
+#riddlePilot.solved + #pilotMusic #musicPreference {margin:8px 0}
+#riddlePilot.solved + #pilotMusic .music-links {margin:10px 0}
+/* Smooth compact pilot expansion */
+#riddlePilot.solved {padding-top:12px;padding-bottom:4px}
+#pilotAnswer svg {width:88px;margin:6px auto 10px}
+#pilotAnswer .pilot-caption {margin:4px 0}
+#pilotAnswer .pilot-song {margin:4px 0}
+#pilotAnswer .pilot-artist {margin:4px 0}
+#riddlePilot.solved .pilot-reaction {margin:8px 0 2px}
+#riddlePilot.solved + #pilotMusic #pilotListening {margin:4px 0 10px}
+#riddlePilot.solved + #pilotMusic #embeddedMusic {margin:8px auto}
+#riddlePilot.solved + #pilotMusic #embeddedMusic p {margin:6px 0}
+#pilotMusic.pilot-preparing {opacity:0;pointer-events:none}
+#pilotStage {display:contents}
+#pilotStage.pilot-active {display:flow-root;overflow-anchor:none}
+#pilotStage.pilot-expanding {overflow:hidden;transform-origin:top center;will-change:transform}
+#pilotStage.pilot-height-expanding {box-sizing:border-box;will-change:auto}
+.overlay.pilot-desktop-stable {overflow-anchor:none;scroll-behavior:auto}
+.overlay.pilot-desktop-stable #pilotStage.pilot-active #embeddedMusic.pilot-spotify-slot {display:flow-root;height:190px;min-height:190px;max-height:190px;overflow:hidden}
+.overlay.pilot-desktop-stable #embeddedMusic.pilot-spotify-slot iframe {height:152px;min-height:152px;max-height:152px}
+/* Desktop reveal: one frame follows the animated stage height, not content opacity. */
+.overlay.pilot-desktop-stable #pilotStage {position:relative;isolation:isolate}
+.overlay.pilot-desktop-stable #pilotStage::before {content:"";position:absolute;inset:20px 0 0;border:1px solid #dfb979;border-radius:12px;background:radial-gradient(ellipse at 50% 25%,#d9b67516,transparent 65%),#102b26;z-index:-1;pointer-events:none;box-sizing:border-box}
+.overlay.pilot-desktop-stable #riddlePilot.solved,
+.overlay.pilot-desktop-stable #riddlePilot.solved + #pilotMusic {border-color:transparent;background:transparent}
+#pilotStage.pilot-height-expanding #riddlePilot {opacity:0}
+body.pilot-snow-paused .snowflake {animation-play-state:paused!important}
+#pilotStage.pilot-active #embeddedMusic.pilot-spotify-slot {box-sizing:border-box}
+#pilotStage.pilot-expanding .pilot-ornament {opacity:0}
+#pilotStage.pilot-active #embeddedMusic.pilot-spotify-slot {display:flow-root;min-height:190px}
+#pilotStage.saved-opening #embeddedMusic.pilot-spotify-slot,#pilotStage.saved-entering #embeddedMusic.pilot-spotify-slot {height:190px;overflow:hidden}
+#pilotStage.pilot-active #embeddedMusic.pilot-spotify-slot {height:190px;overflow:hidden}
+#pilotStage.pilot-active #embeddedMusic.pilot-spotify-slot p {line-height:18px;margin:6px 0}
+#pilotStage.pilot-active #embeddedMusic.pilot-spotify-slot iframe {height:152px}
+#pilotStage.pilot-expanding #pilotAnswer svg {animation:none;opacity:0}
+#pilotStage.pilot-expanding .pilot-details,#pilotStage.pilot-expanding .pilot-reaction {animation:none;opacity:0}
+#riddlePilot.celebrating #pilotAnswer svg {animation-delay:.2s}
+#riddlePilot.celebrating .pilot-reaction {animation-delay:1.4s}
+.hero-year {margin:6px auto 10px;color:var(--gold);font-size:clamp(12px,2vw,15px);letter-spacing:.12em}
+header h1 .name-heart {flex-shrink:0}
+header h1 span {min-width:0}
+.riddle-invitation {max-width:36em;margin:18px auto 24px;padding:0 12px;color:#f4e3bf;line-height:1.55}
+.riddle-invitation::before {content:"✧ ─── ♡ ─── ✧";display:block;color:var(--gold);margin:0 auto 10px;font-size:16px}
+.riddle-invitation h2 {font:600 clamp(23px,3.5vw,28px)/1.2 "Cormorant Garamond",Georgia,serif;color:var(--gold);margin:0 0 8px}
+.riddle-invitation p {margin:6px 0;font-size:clamp(14px,2vw,16px)}
+.riddle-invitation em {color:var(--gold)}
+@media(max-width:600px) {header h1 {font-size:clamp(21px,5.5vw,30px);gap:8px} .riddle-invitation {margin:14px auto 20px;padding:0 8px}}
+@media (min-width:1024px) and (hover:hover) and (pointer:fine) {
+  header .hero-title {font-size:36px;line-height:1.18;max-width:760px;margin:18px auto 12px}
+  header .hero-intro {font-size:18px;line-height:1.6;max-width:760px;margin:12px auto 20px}
+  header .riddle-invitation {max-width:760px;margin:22px auto 28px}
+  header .riddle-invitation::before {content:"✧ ───── ♡ ───── ✧";font-size:22px;margin:0 auto 14px}
+  header .riddle-invitation h2 {font-size:30px;line-height:1.2;margin:0 auto 12px}
+  header .riddle-invitation p {font-size:19px;line-height:1.5;margin:8px auto 0}
+  header .desktop-text-line {display:block}
+}
+#pilotAnswer.pilot-finale svg {width:124px;max-width:55%}
+#pilotAnswer.pilot-finale .pilot-reaction {font-size:26px}
+
+/* 06.2.0.51 – Elegant Music Player: preserve player slot dimensions. */
+#embeddedMusic iframe{box-sizing:border-box;border:1px solid #dfb97999;border-radius:12px;background:#102b26}
+#embeddedMusic p{color:#e5d3af;font-size:12px;text-align:center}
+#pilotMusic .music-links{gap:8px;align-items:stretch}
+#pilotMusic .music-links a.music,#musicChoices button{box-sizing:border-box;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:9px 14px;border:1px solid #dfb97988;border-radius:10px;font-size:13px;line-height:1.35;text-decoration:none}
+#pilotMusic .music-links a.music{background:#193c33;color:#f8e6bf}
+#pilotMusic .music-links a.music svg{width:20px;height:20px;flex-shrink:0}
+#pilotMusic .music-links a.music:hover,#musicChoices button:hover,#pilotMusic #forgetMusic:hover{background:#315447;border-color:#f4d18a}
+#pilotMusic a:focus-visible,#pilotMusic button:focus-visible{outline:2px solid #ffe2a0;outline-offset:3px}
+#pilotMusic #forgetMusic{min-height:44px;padding:8px 14px;border-radius:10px}
+@media(max-width:600px){
+ #pilotMusic .music-links a.music,#musicChoices button{flex:1 1 125px;min-width:0;padding:9px 8px}
+ #embeddedMusic .youtube-frame{min-height:0;aspect-ratio:16/9}
+}
+
+/* 06.2.0.52 – compact Spotify track embed and reserved layout. */
+#embeddedMusic .spotify-frame{height:82px;min-height:82px;max-height:82px}
+#pilotStage.pilot-active #embeddedMusic.pilot-spotify-slot,
+.overlay.pilot-desktop-stable #pilotStage.pilot-active #embeddedMusic.pilot-spotify-slot,
+#pilotStage.saved-opening #embeddedMusic.pilot-spotify-slot,
+#pilotStage.saved-entering #embeddedMusic.pilot-spotify-slot{height:110px;min-height:110px;max-height:110px;overflow:hidden}
+#pilotStage.pilot-active #embeddedMusic.pilot-spotify-slot iframe,
+.overlay.pilot-desktop-stable #embeddedMusic.pilot-spotify-slot iframe{height:82px;min-height:82px;max-height:82px}
+#pilotStage.pilot-active #embeddedMusic.pilot-spotify-slot p,
+#riddlePilot.solved + #pilotMusic #embeddedMusic p{margin:5px 0 0;line-height:17px;font-size:12px;color:#c5b99e}
+#riddlePilot.solved + #pilotMusic #embeddedMusic{margin:8px auto 4px}
+#riddlePilot.solved + #pilotMusic .music-links{margin:6px 0 4px}
+#pilotMusic #forgetMusic{min-height:44px;padding:6px 12px;border-color:transparent;background:transparent;color:#d9c49b;font-size:12px}
+#pilotMusic #forgetMusic:hover{background:#193c33;border-color:#dfb97966;color:#f4d18a}
+
+/* 06.2.0.53 – direct player selection and separate external links */
+#musicChoices button{background:transparent;border-color:#dfb97955}
+#musicChoices button[aria-pressed="true"]{background:#244c3d;border-color:#dfb979}
+#musicChoices button svg{width:20px;height:20px;flex-shrink:0}
+#musicChoices .service-check{visibility:hidden}
+#musicChoices button[aria-pressed="true"] .service-check{visibility:visible}
+#pilotMusic #forgetMusic[hidden]{display:none!important}
+#pilotMusic .external-music-caption{display:flex;align-items:center;justify-content:center;gap:10px;font-size:12px;color:#d9c49b;margin:10px 0 4px}
+#pilotMusic .external-music-caption::before,#pilotMusic .external-music-caption::after{content:"";height:1px;background:#dfb97944;flex:1}
+#pilotMusic #embeddedMusic p{font-style:italic}
+
+/* 06.2.0.54 – primary embedded playback, secondary external destinations */
+#riddlePilot.solved + #pilotMusic #musicChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;max-width:480px;margin:12px auto 10px}
+#pilotMusic #musicChoices button{width:100%;min-height:50px;font-size:15px;font-weight:600;border:1px solid #dfb97988}
+#pilotMusic #musicChoices button[aria-pressed="true"]{border:2px solid #f4d18a;background:#315447;box-shadow:0 0 12px #dfb97924}
+#pilotMusic #embeddedMusic{width:100%;box-sizing:border-box}
+#pilotMusic #embeddedMusic iframe{border:2px solid #dfb979;box-shadow:0 0 12px #dfb97920}
+#pilotMusic .external-music-caption{display:block;border-top:2px solid #dfb979aa;padding-top:14px;margin:18px auto 8px;max-width:480px;text-align:center;line-height:1.4}
+#pilotMusic .external-music-caption::before,#pilotMusic .external-music-caption::after{display:none}
+#riddlePilot.solved + #pilotMusic .external-music-links{max-width:480px;margin:6px auto 0}
+#pilotMusic .external-music-links a.music{background:transparent;border-color:#dfb97966;font-size:12px}
+@media(max-width:600px){
+ #riddlePilot.solved + #pilotMusic{padding:0 10px 12px}
+ #riddlePilot.solved + #pilotMusic #pilotListening{font-size:clamp(18px,5vw,23px);margin:4px 0 8px}
+ #riddlePilot.solved + #pilotMusic #musicChoices{gap:7px;margin:8px auto}
+ #pilotMusic #musicChoices button{min-height:48px;font-size:clamp(12px,3.8vw,15px);padding:7px 5px;gap:5px}
+ #musicChoices button svg{width:18px;height:18px}
+ #pilotMusic #embeddedMusic iframe{max-width:100%}
+ #pilotMusic #embeddedMusic p{font-size:11px;line-height:15px}
+ #pilotMusic .external-music-caption{margin-top:12px;padding-top:10px;font-size:11px}
+ #riddlePilot.solved + #pilotMusic .external-music-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ #pilotMusic .external-music-links a.music{min-width:0;padding:7px 4px;gap:4px;font-size:clamp(10px,3.2vw,12px);overflow-wrap:anywhere}
+ #pilotMusic .external-music-links a.music svg{width:16px;height:16px}
+}
+@media(max-width:340px){
+ #riddlePilot.solved + #pilotMusic .external-music-links{grid-template-columns:1fr}
+}
+
+/* 06.2.0.55 – centered icon-only external music links */
+#riddlePilot.solved + #pilotMusic .external-music-links{display:flex;justify-content:center;align-items:center;gap:16px;margin:8px auto 0}
+#pilotMusic .external-music-links a.music{flex:0 0 58px;width:58px;height:58px;min-height:58px;padding:0;border:1px solid #dfb97988;border-radius:14px;background:#193c33;justify-content:center;align-items:center}
+#pilotMusic .external-music-links a.music svg{width:32px;height:32px}
+#pilotMusic .external-music-links a.music:hover,#pilotMusic .external-music-links a.music:active{border-color:#f4d18a;background:#315447;box-shadow:0 0 12px #dfb97944}
+@media(max-width:600px){
+ #riddlePilot.solved + #pilotMusic .external-music-links{gap:14px;margin:6px auto 0}
+ #pilotMusic .external-music-links a.music{flex-basis:54px;width:54px;height:54px;min-height:54px}
+ #pilotMusic .external-music-links a.music svg{width:30px;height:30px}
+}
+/* 06.2.0.56 – compact mobile love message, excluding Christmas finale */
+@media(max-width:600px){
+ .panel:not(.finale) .message{margin:6px auto 14px}
+}
+/* 06.2.0.58 – compact mobile title, image and love message spacing */
+@media(max-width:600px){
+ .panel:not(.finale) h2{margin-bottom:14px}
+ .panel:not(.finale) .scene{margin-top:32px;margin-bottom:38px}
+}
+
+/* 06.2.0.59 – Visual Harmony */
+#pilotMusic .external-music-links a.music,
+#pilotMusic .external-music-links a.music#spotify,
+#pilotMusic .external-music-links a.music#youtube{flex:0 0 56px;width:56px;min-width:56px;max-width:56px;height:56px;min-height:56px;max-height:56px;padding:0;box-sizing:border-box}
+#pilotAnswer:not(.pilot-finale) svg{margin-bottom:2px}
+@media(max-width:768px),(pointer:coarse) and (max-width:1024px){
+ .panel:not(.finale) h2#doorTitle{margin-bottom:8px}
+ .panel:not(.finale) .scene{margin-top:24px;margin-bottom:16px}
+ .panel:not(.finale) .scene:not(.curtain-open){margin-top:44px;margin-bottom:46px}
+ .panel:not(.finale) .message{margin:4px auto 8px}
+ .panel:not(.finale) #riddlePilot{margin-top:12px}
+ .panel:not(.finale) .overlay.pilot-desktop-stable #pilotStage::before{inset:12px 0 0}
+ #pilotMusic .external-music-links a.music#spotify,
+ #pilotMusic .external-music-links a.music#youtube{flex-basis:54px;width:54px;min-width:54px;max-width:54px;height:54px;min-height:54px;max-height:54px}
+}
+@media(max-width:768px),(pointer:coarse) and (max-width:1024px){
+ .overlay.pilot-desktop-stable .panel:not(.finale) #pilotStage::before{inset:12px 0 0}
+}
+
+/* 06.2.0.60 – stable heart ornaments outside the animated image */
+@media(max-width:768px),(pointer:coarse) and (max-width:1024px){
+ .panel:not(.finale) .scene,.panel:not(.finale) .scene:not(.curtain-open){margin-top:42px;margin-bottom:42px}
+ .panel:not(.finale) .scene::before,.panel:not(.finale) .scene::after{z-index:110;line-height:20px}
+ .panel:not(.finale) .scene::before{top:-34px}
+ .panel:not(.finale) .scene::after{bottom:-34px}
+}
+/* 06.2.0.62 – direct gesture fallback on Apple mobile devices */
+#embeddedMusic .mobile-music-retry{display:block;margin:4px auto;padding:4px 12px;min-height:44px;color:#f4d18a;background:#193c33;border:1px solid #dfb979;border-radius:10px;font:inherit;font-size:12px}
+#embeddedMusic .mobile-music-retry[hidden]{display:none}
+#embeddedMusic.pilot-spotify-slot:has(.mobile-music-retry:not([hidden])){height:auto!important;max-height:none!important}
+/* 06.2.0.61 – retain player dimensions while APIs initialize */
+#embeddedMusic .music-api-host{width:100%;position:relative}
+#embeddedMusic .music-api-host.spotify-frame{height:82px}
+#embeddedMusic .music-api-host.youtube-frame iframe{height:100%;position:absolute;inset:0}
+/* 06.2.0.66 – mobile viewport and safe areas */
+@media(max-width:768px),(pointer:coarse) and (max-width:1024px){
+ body{min-height:100svh}
+ .overlay{box-sizing:border-box;inset:0;padding-top:max(20px,env(safe-area-inset-top));padding-bottom:max(20px,env(safe-area-inset-bottom));padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+ .overlay .panel{min-width:0;max-width:min(650px,100%)}
+}
+@media(pointer:coarse) and (orientation:landscape){
+ .overlay{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));padding-top:max(20px,env(safe-area-inset-top));padding-bottom:max(20px,env(safe-area-inset-bottom))}
+}
+@supports(padding:max(0px,1px)){
+ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+}
+/* 06.2.0.67 – use one fixed viewport sizing model, without competing dvh cap */
+@media(max-width:768px),(pointer:coarse){
+ .overlay{max-height:none;bottom:0;min-height:0}
+}
+/* 06.2.0.68 – native document scrolling on Apple mobile portrait */
+body.native-door-scroll > header,body.native-door-scroll > .controls,body.native-door-scroll > #calendar,body.native-door-scroll > .calendar-flourish{display:none!important}
+body.native-door-scroll .overlay.visible{position:relative;inset:auto;overflow:visible;max-height:none;min-height:100svh;display:flow-root;overflow-anchor:none}
+body.native-door-scroll{overflow:visible!important;overflow-anchor:none}
+/* 06.2.0.69 – touch targets, preserve pinch zoom */
+@media(pointer:coarse){
+ button,a.music{touch-action:manipulation}
+ .panel .close{width:44px;height:44px}
+ .panel .navigation button,#pilotHint,#pilotReveal{min-height:44px}
+}
+/* 06.2.0.70 – constrain document width without creating a nested scroll container */
+html:has(body.native-door-scroll){overflow-x:clip}
+body.native-door-scroll{max-width:100%;overflow-x:clip!important;overflow-y:visible!important}
+body.native-door-scroll .overlay.visible{width:100%;max-width:100%;min-width:0;overflow-x:clip;overflow-y:visible}
+/* 06.2.0.71 – Safari color harmony */
+html{background:linear-gradient(to bottom,#254b43,#081b25) fixed}
+
+/* 06.2.0.77 – isolated musical epilogue */
+#epilogueEntry[hidden]{display:none!important} #epilogueDialog{box-sizing:border-box;width:min(94vw,960px);max-height:92vh;max-height:92dvh;overflow:auto;background:#102b26;color:#f9df9e;border:1px solid #dfb979;border-radius:18px;text-align:center;padding:clamp(10px,2vw,24px)} #epilogueDialog::backdrop{background:#071813e8} #epilogueArt{position:relative;isolation:isolate} #epilogueArt img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:contain;border-radius:12px} #epilogueMagic{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:12px} #epilogueMagic.active{animation:epilogueVeil 2.4s both;background:radial-gradient(ellipse,#ffe8a5 0%,#b88436b0 45%,transparent 85%)} #epilogueMagic span{position:absolute;color:#fff4c4;text-shadow:0 0 8px gold;animation:epilogueDust 2s both} @keyframes epilogueVeil{0%{opacity:1}60%{opacity:.65}100%{opacity:0}} @keyframes epilogueDust{0%{opacity:0;transform:translate(0,0)}30%{opacity:1}100%{opacity:0;transform:translate(var(--ex),var(--ey))}} .epilogueLinks{display:flex;justify-content:center;gap:12px;margin:12px 0;flex-wrap:wrap}.epilogueLinks a,#epilogueBack,#epilogueEntry{padding:12px 20px;border:1px solid #dfb979;border-radius:12px;background:#183c30;color:#fff1c8;text-decoration:none}.epilogueLinks a:focus-visible,#epilogueBack:focus-visible,#epilogueEntry:focus-visible{outline:3px solid #fff4c4} @media(prefers-reduced-motion:reduce){#epilogueMagic{display:none}}
+ 
+#epilogueArt .epilogueLinks{position:absolute;inset:0;margin:0;display:block;pointer-events:none}
+#epilogueArt .epilogueLinks a{position:absolute;display:block;box-sizing:border-box;padding:0;border:0;background:transparent;color:transparent;font-size:0;pointer-events:auto;border-radius:999px}
+#epilogueArt .epilogueLinks a:first-child{left:29.1%;top:80.5%;width:27.5%;height:10.7%}
+#epilogueArt .epilogueLinks a:last-child{left:56.9%;top:80.5%;width:30.8%;height:10.7%}
+#epilogueArt .epilogueLinks a:hover{box-shadow:0 0 16px #ffe4a0}
+#epilogueBack{margin-top:12px}
+ 
+#epilogueMagic.active::before,#epilogueMagic.active::after{content:"";position:absolute;inset:-25%;background:radial-gradient(ellipse at 30% 45%,#fff0bdcc,transparent 48%),radial-gradient(ellipse at 70% 55%,#c18a48bb,transparent 50%);filter:blur(18px);animation:epilogueSmoke 2.4s ease-out both}
+#epilogueMagic.active::after{animation-direction:alternate;transform:rotate(25deg);mix-blend-mode:screen}
+#epilogueMagic span{z-index:1}
+@keyframes epilogueSmoke{0%{opacity:1;transform:scale(.8) rotate(-12deg)}55%{opacity:.85}100%{opacity:0;transform:scale(1.45) rotate(18deg)}}
+ 
+/* Mobile Christmas finale: reserve both corner controls, preserve artwork and animation. */
+@media(max-width:600px){
+ .panel.finale h2#doorTitle{margin:8px 52px 16px;font-size:clamp(20px,5.5vw,27px);line-height:1.22;overflow-wrap:normal;text-wrap:balance}
+ .panel.finale h2#doorTitle::before,.panel.finale h2#doorTitle::after{margin:0 .25em}
+ .panel.finale .scene,.panel.finale .scene.curtain-open{margin-top:42px;margin-bottom:42px}
+}
+ 
+@media(max-width:600px) and (orientation:portrait){
+ .panel.finale h2#doorTitle{margin:46px 0 16px;white-space:nowrap;text-wrap:nowrap;font-size:clamp(15px,5.5vw,27.5px);line-height:1.25;text-align:center;letter-spacing:-.02em}
+ .panel.finale h2#doorTitle::before,.panel.finale h2#doorTitle::after{margin:0 .45em}
+}
+body:has(#overlay.visible) #epilogueEntry{display:none!important}
+@keyframes pilot-mobile-music-fade{from{opacity:0}to{opacity:1}}
+@media(max-width:600px) and (orientation:portrait){#pilotMusic.pilot-arriving{animation-name:pilot-mobile-music-fade}}
+@media(max-width:600px) and (orientation:portrait){#pilotStage.pilot-expanding{will-change:auto;overflow:visible}.overlay.pilot-desktop-stable #pilotStage::before{transform:none}}
+</style>
+</head>
+<body>
+<div class="side-evergreen left" aria-hidden="true"><svg viewBox="0 0 110 550" xmlns="http://www.w3.org/2000/svg"><g transform="translate(15 25) rotate(-12)"><path d="M0 0 Q35 -10 75 8" stroke="#795d39" stroke-width="2" fill="none"/><path d="M0 0 l-8 -12 M0 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M4 0 l-9 -13 M4 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M8 0 l-10 -14 M8 0 l-9 13" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M12 0 l-11 -15 M12 0 l-7 14" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M16 0 l-8 -16 M16 0 l-8 15" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M20 0 l-9 -17 M20 0 l-9 11" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M24 0 l-10 -12 M24 0 l-7 12" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M28 0 l-11 -13 M28 0 l-8 13" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M32 0 l-8 -14 M32 0 l-9 14" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M36 0 l-9 -15 M36 0 l-7 15" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M40 0 l-10 -16 M40 0 l-8 11" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M44 0 l-11 -17 M44 0 l-9 12" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M48 0 l-8 -12 M48 0 l-7 13" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M52 0 l-9 -13 M52 0 l-8 14" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M56 0 l-10 -14 M56 0 l-9 15" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M60 0 l-11 -15 M60 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M64 0 l-8 -16 M64 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><circle cx="45" cy="8" r="3" fill="#e8c37a"/><circle cx="23" cy="-7" r="2" fill="#fff1bd"/><circle cx="60" cy="1" r="2" fill="#b53a46"/></g><g transform="translate(20.79795918513922 60) rotate(12)"><path d="M0 0 Q35 -10 75 8" stroke="#795d39" stroke-width="2" fill="none"/><path d="M0 0 l-8 -12 M0 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M4 0 l-9 -13 M4 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M8 0 l-10 -14 M8 0 l-9 13" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M12 0 l-11 -15 M12 0 l-7 14" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M16 0 l-8 -16 M16 0 l-8 15" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M20 0 l-9 -17 M20 0 l-9 11" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M24 0 l-10 -12 M24 0 l-7 12" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M28 0 l-11 -13 M28 0 l-8 13" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M32 0 l-8 -14 M32 0 l-9 14" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M36 0 l-9 -15 M36 0 l-7 15" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M40 0 l-10 -16 M40 0 l-8 11" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M44 0 l-11 -17 M44 0 l-9 12" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M48 0 l-8 -12 M48 0 l-7 13" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M52 0 l-9 -13 M52 0 l-8 14" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M56 0 l-10 -14 M56 0 l-9 15" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M60 0 l-11 -15 M60 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M64 0 l-8 -16 M64 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><circle cx="45" cy="8" r="3" fill="#e8c37a"/><circle cx="23" cy="-7" r="2" fill="#fff1bd"/><circle cx="60" cy="1" r="2" fill="#b53a46"/></g><g transform="translate(23.86904756989614 95) rotate(-12)"><path d="M0 0 Q35 -10 75 8" stroke="#795d39" stroke-width="2" fill="none"/><path d="M0 0 l-8 -12 M0 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M4 0 l-9 -13 M4 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M8 0 l-10 -14 M8 0 l-9 13" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M12 0 l-11 -15 M12 0 l-7 14" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M16 0 l-8 -16 M16 0 l-8 15" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M20 0 l-9 -17 M20 0 l-9 11" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M24 0 l-10 -12 M24 0 l-7 12" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M28 0 l-11 -13 M28 0 l-8 13" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M32 0 l-8 -14 M32 0 l-9 14" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M36 0 l-9 -15 M36 0 l-7 15" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M40 0 l-10 -16 M40 0 l-8 11" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M44 0 l-11 -17 M44 0 l-9 12" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M48 0 l-8 -12 M48 0 l-7 13" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M52 0 l-9 -13 M52 0 l-8 14" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M56 0 l-10 -14 M56 0 l-9 15" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M60 0 l-11 -15 M60 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M64 0 l-8 -16 M64 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><circle cx="45" cy="8" r="3" fill="#e8c37a"/><circle cx="23" cy="-7" r="2" fill="#fff1bd"/><circle cx="60" cy="1" r="2" fill="#b53a46"/></g><g transform="translate(22.768884299839865 130) rotate(12)"><path d="M0 0 Q35 -10 75 8" stroke="#795d39" stroke-width="2" fill="none"/><path d="M0 0 l-8 -12 M0 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M4 0 l-9 -13 M4 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M8 0 l-10 -14 M8 0 l-9 13" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M12 0 l-11 -15 M12 0 l-7 14" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M16 0 l-8 -16 M16 0 l-8 15" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M20 0 l-9 -17 M20 0 l-9 11" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M24 0 l-10 -12 M24 0 l-7 12" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M28 0 l-11 -13 M28 0 l-8 13" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M32 0 l-8 -14 M32 0 l-9 14" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M36 0 l-9 -15 M36 0 l-7 15" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M40 0 l-10 -16 M40 0 l-8 11" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M44 0 l-11 -17 M44 0 l-9 12" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M48 0 l-8 -12 M48 0 l-7 13" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M52 0 l-9 -13 M52 0 l-8 14" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M56 0 l-10 -14 M56 0 l-9 15" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M60 0 l-11 -15 M60 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M64 0 l-8 -16 M64 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><circle cx="45" cy="8" r="3" fill="#e8c37a"/><circle cx="23" cy="-7" r="2" fill="#fff1bd"/><circle cx="60" cy="1" r="2" fill="#b53a46"/></g><g transform="translate(18.014893351403146 165) rotate(-12)"><path d="M0 0 Q35 -10 75 8" stroke="#795d39" stroke-width="2" fill="none"/><path d="M0 0 l-8 -12 M0 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M4 0 l-9 -13 M4 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M8 0 l-10 -14 M8 0 l-9 13" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M12 0 l-11 -15 M12 0 l-7 14" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M16 0 l-8 -16 M16 0 l-8 15" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M20 0 l-9 -17 M20 0 l-9 11" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M24 0 l-10 -12 M24 0 l-7 12" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M28 0 l-11 -13 M28 0 l-8 13" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M32 0 l-8 -14 M32 0 l-9 14" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M36 0 l-9 -15 M36 0 l-7 15" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M40 0 l-10 -16 M40 0 l-8 11" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M44 0 l-11 -17 M44 0 l-9 12" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M48 0 l-8 -12 M48 0 l-7 13" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M52 0 l-9 -13 M52 0 l-8 14" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M56 0 l-10 -14 M56 0 l-9 15" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M60 0 l-11 -15 M60 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M64 0 l-8 -16 M64 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><circle cx="45" cy="8" r="3" fill="#e8c37a"/><circle cx="23" cy="-7" r="2" fill="#fff1bd"/><circle cx="60" cy="1" r="2" fill="#b53a46"/></g><g transform="translate(11.842950950793421 200) rotate(12)"><path d="M0 0 Q35 -10 75 8" stroke="#795d39" stroke-width="2" fill="none"/><path d="M0 0 l-8 -12 M0 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M4 0 l-9 -13 M4 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M8 0 l-10 -14 M8 0 l-9 13" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M12 0 l-11 -15 M12 0 l-7 14" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M16 0 l-8 -16 M16 0 l-8 15" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M20 0 l-9 -17 M20 0 l-9 11" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M24 0 l-10 -12 M24 0 l-7 12" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M28 0 l-11 -13 M28 0 l-8 13" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M32 0 l-8 -14 M32 0 l-9 14" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M36 0 l-9 -15 M36 0 l-7 15" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M40 0 l-10 -16 M40 0 l-8 11" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M44 0 l-11 -17 M44 0 l-9 12" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M48 0 l-8 -12 M48 0 l-7 13" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M52 0 l-9 -13 M52 0 l-8 14" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M56 0 l-10 -14 M56 0 l-9 15" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M60 0 l-11 -15 M60 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M64 0 l-8 -16 M64 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><circle cx="45" cy="8" r="3" fill="#e8c37a"/><circle cx="23" cy="-7" r="2" fill="#fff1bd"/><circle cx="60" cy="1" r="2" fill="#b53a46"/></g><g transform="translate(7.155818048277711 235) rotate(-12)"><path d="M0 0 Q35 -10 75 8" stroke="#795d39" stroke-width="2" fill="none"/><path d="M0 0 l-8 -12 M0 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M4 0 l-9 -13 M4 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M8 0 l-10 -14 M8 0 l-9 13" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M12 0 l-11 -15 M12 0 l-7 14" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M16 0 l-8 -16 M16 0 l-8 15" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M20 0 l-9 -17 M20 0 l-9 11" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M24 0 l-10 -12 M24 0 l-7 12" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M28 0 l-11 -13 M28 0 l-8 13" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M32 0 l-8 -14 M32 0 l-9 14" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M36 0 l-9 -15 M36 0 l-7 15" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M40 0 l-10 -16 M40 0 l-8 11" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M44 0 l-11 -17 M44 0 l-9 12" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M48 0 l-8 -12 M48 0 l-7 13" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M52 0 l-9 -13 M52 0 l-8 14" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M56 0 l-10 -14 M56 0 l-9 15" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M60 0 l-11 -15 M60 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M64 0 l-8 -16 M64 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><circle cx="45" cy="8" r="3" fill="#e8c37a"/><circle cx="23" cy="-7" r="2" fill="#fff1bd"/><circle cx="60" cy="1" r="2" fill="#b53a46"/></g><g transform="translate(6.157926486381006 270) rotate(12)"><path d="M0 0 Q35 -10 75 8" stroke="#795d39" stroke-width="2" fill="none"/><path d="M0 0 l-8 -12 M0 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M4 0 l-9 -13 M4 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M8 0 l-10 -14 M8 0 l-9 13" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M12 0 l-11 -15 M12 0 l-7 14" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M16 0 l-8 -16 M16 0 l-8 15" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M20 0 l-9 -17 M20 0 l-9 11" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M24 0 l-10 -12 M24 0 l-7 12" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M28 0 l-11 -13 M28 0 l-8 13" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M32 0 l-8 -14 M32 0 l-9 14" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M36 0 l-9 -15 M36 0 l-7 15" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M40 0 l-10 -16 M40 0 l-8 11" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M44 0 l-11 -17 M44 0 l-9 12" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M48 0 l-8 -12 M48 0 l-7 13" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M52 0 l-9 -13 M52 0 l-8 14" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M56 0 l-10 -14 M56 0 l-9 15" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M60 0 l-11 -15 M60 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M64 0 l-8 -16 M64 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><circle cx="45" cy="8" r="3" fill="#e8c37a"/><circle cx="23" cy="-7" r="2" fill="#fff1bd"/><circle cx="60" cy="1" r="2" fill="#b53a46"/></g><g transform="translate(9.318600259149106 305) rotate(-12)"><path d="M0 0 Q35 -10 75 8" stroke="#795d39" stroke-width="2" fill="none"/><path d="M0 0 l-8 -12 M0 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M4 0 l-9 -13 M4 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M8 0 l-10 -14 M8 0 l-9 13" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M12 0 l-11 -15 M12 0 l-7 14" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M16 0 l-8 -16 M16 0 l-8 15" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M20 0 l-9 -17 M20 0 l-9 11" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M24 0 l-10 -12 M24 0 l-7 12" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M28 0 l-11 -13 M28 0 l-8 13" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M32 0 l-8 -14 M32 0 l-9 14" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M36 0 l-9 -15 M36 0 l-7 15" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M40 0 l-10 -16 M40 0 l-8 11" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M44 0 l-11 -17 M44 0 l-9 12" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M48 0 l-8 -12 M48 0 l-7 13" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M52 0 l-9 -13 M52 0 l-8 14" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M56 0 l-10 -14 M56 0 l-9 15" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M60 0 l-11 -15 M60 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M64 0 l-8 -16 M64 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><circle cx="45" cy="8" r="3" fill="#e8c37a"/><circle cx="23" cy="-7" r="2" fill="#fff1bd"/><circle cx="60" cy="1" r="2" fill="#b53a46"/></g><g transform="translate(15.151325104359147 340) rotate(12)"><path d="M0 0 Q35 -10 75 8" stroke="#795d39" stroke-width="2" fill="none"/><path d="M0 0 l-8 -12 M0 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M4 0 l-9 -13 M4 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M8 0 l-10 -14 M8 0 l-9 13" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M12 0 l-11 -15 M12 0 l-7 14" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M16 0 l-8 -16 M16 0 l-8 15" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M20 0 l-9 -17 M20 0 l-9 11" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M24 0 l-10 -12 M24 0 l-7 12" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M28 0 l-11 -13 M28 0 l-8 13" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M32 0 l-8 -14 M32 0 l-9 14" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M36 0 l-9 -15 M36 0 l-7 15" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M40 0 l-10 -16 M40 0 l-8 11" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M44 0 l-11 -17 M44 0 l-9 12" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M48 0 l-8 -12 M48 0 l-7 13" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M52 0 l-9 -13 M52 0 l-8 14" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M56 0 l-10 -14 M56 0 l-9 15" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M60 0 l-11 -15 M60 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M64 0 l-8 -16 M64 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><circle cx="45" cy="8" r="3" fill="#e8c37a"/><circle cx="23" cy="-7" r="2" fill="#fff1bd"/><circle cx="60" cy="1" r="2" fill="#b53a46"/></g><g transform="translate(20.9128793884691 375) rotate(-12)"><path d="M0 0 Q35 -10 75 8" stroke="#795d39" stroke-width="2" fill="none"/><path d="M0 0 l-8 -12 M0 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M4 0 l-9 -13 M4 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M8 0 l-10 -14 M8 0 l-9 13" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M12 0 l-11 -15 M12 0 l-7 14" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M16 0 l-8 -16 M16 0 l-8 15" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M20 0 l-9 -17 M20 0 l-9 11" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M24 0 l-10 -12 M24 0 l-7 12" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M28 0 l-11 -13 M28 0 l-8 13" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M32 0 l-8 -14 M32 0 l-9 14" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M36 0 l-9 -15 M36 0 l-7 15" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M40 0 l-10 -16 M40 0 l-8 11" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M44 0 l-11 -17 M44 0 l-9 12" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M48 0 l-8 -12 M48 0 l-7 13" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M52 0 l-9 -13 M52 0 l-8 14" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M56 0 l-10 -14 M56 0 l-9 15" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M60 0 l-11 -15 M60 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M64 0 l-8 -16 M64 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><circle cx="45" cy="8" r="3" fill="#e8c37a"/><circle cx="23" cy="-7" r="2" fill="#fff1bd"/><circle cx="60" cy="1" r="2" fill="#b53a46"/></g><g transform="translate(23.893514104893 410) rotate(12)"><path d="M0 0 Q35 -10 75 8" stroke="#795d39" stroke-width="2" fill="none"/><path d="M0 0 l-8 -12 M0 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M4 0 l-9 -13 M4 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M8 0 l-10 -14 M8 0 l-9 13" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M12 0 l-11 -15 M12 0 l-7 14" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M16 0 l-8 -16 M16 0 l-8 15" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M20 0 l-9 -17 M20 0 l-9 11" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M24 0 l-10 -12 M24 0 l-7 12" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M28 0 l-11 -13 M28 0 l-8 13" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M32 0 l-8 -14 M32 0 l-9 14" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M36 0 l-9 -15 M36 0 l-7 15" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M40 0 l-10 -16 M40 0 l-8 11" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M44 0 l-11 -17 M44 0 l-9 12" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M48 0 l-8 -12 M48 0 l-7 13" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M52 0 l-9 -13 M52 0 l-8 14" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M56 0 l-10 -14 M56 0 l-9 15" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M60 0 l-11 -15 M60 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M64 0 l-8 -16 M64 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><circle cx="45" cy="8" r="3" fill="#e8c37a"/><circle cx="23" cy="-7" r="2" fill="#fff1bd"/><circle cx="60" cy="1" r="2" fill="#b53a46"/></g><g transform="translate(22.691390172794534 445) rotate(-12)"><path d="M0 0 Q35 -10 75 8" stroke="#795d39" stroke-width="2" fill="none"/><path d="M0 0 l-8 -12 M0 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M4 0 l-9 -13 M4 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M8 0 l-10 -14 M8 0 l-9 13" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M12 0 l-11 -15 M12 0 l-7 14" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M16 0 l-8 -16 M16 0 l-8 15" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M20 0 l-9 -17 M20 0 l-9 11" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M24 0 l-10 -12 M24 0 l-7 12" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M28 0 l-11 -13 M28 0 l-8 13" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M32 0 l-8 -14 M32 0 l-9 14" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M36 0 l-9 -15 M36 0 l-7 15" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M40 0 l-10 -16 M40 0 l-8 11" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M44 0 l-11 -17 M44 0 l-9 12" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M48 0 l-8 -12 M48 0 l-7 13" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M52 0 l-9 -13 M52 0 l-8 14" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M56 0 l-10 -14 M56 0 l-9 15" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M60 0 l-11 -15 M60 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M64 0 l-8 -16 M64 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><circle cx="45" cy="8" r="3" fill="#e8c37a"/><circle cx="23" cy="-7" r="2" fill="#fff1bd"/><circle cx="60" cy="1" r="2" fill="#b53a46"/></g><g transform="translate(17.87188526114417 480) rotate(12)"><path d="M0 0 Q35 -10 75 8" stroke="#795d39" stroke-width="2" fill="none"/><path d="M0 0 l-8 -12 M0 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M4 0 l-9 -13 M4 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M8 0 l-10 -14 M8 0 l-9 13" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M12 0 l-11 -15 M12 0 l-7 14" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M16 0 l-8 -16 M16 0 l-8 15" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M20 0 l-9 -17 M20 0 l-9 11" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M24 0 l-10 -12 M24 0 l-7 12" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M28 0 l-11 -13 M28 0 l-8 13" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M32 0 l-8 -14 M32 0 l-9 14" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M36 0 l-9 -15 M36 0 l-7 15" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M40 0 l-10 -16 M40 0 l-8 11" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M44 0 l-11 -17 M44 0 l-9 12" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M48 0 l-8 -12 M48 0 l-7 13" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M52 0 l-9 -13 M52 0 l-8 14" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M56 0 l-10 -14 M56 0 l-9 15" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M60 0 l-11 -15 M60 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M64 0 l-8 -16 M64 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><circle cx="45" cy="8" r="3" fill="#e8c37a"/><circle cx="23" cy="-7" r="2" fill="#fff1bd"/><circle cx="60" cy="1" r="2" fill="#b53a46"/></g><g transform="translate(11.70168783673266 515) rotate(-12)"><path d="M0 0 Q35 -10 75 8" stroke="#795d39" stroke-width="2" fill="none"/><path d="M0 0 l-8 -12 M0 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M4 0 l-9 -13 M4 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M8 0 l-10 -14 M8 0 l-9 13" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M12 0 l-11 -15 M12 0 l-7 14" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M16 0 l-8 -16 M16 0 l-8 15" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M20 0 l-9 -17 M20 0 l-9 11" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M24 0 l-10 -12 M24 0 l-7 12" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M28 0 l-11 -13 M28 0 l-8 13" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M32 0 l-8 -14 M32 0 l-9 14" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M36 0 l-9 -15 M36 0 l-7 15" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M40 0 l-10 -16 M40 0 l-8 11" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M44 0 l-11 -17 M44 0 l-9 12" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M48 0 l-8 -12 M48 0 l-7 13" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M52 0 l-9 -13 M52 0 l-8 14" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M56 0 l-10 -14 M56 0 l-9 15" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M60 0 l-11 -15 M60 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M64 0 l-8 -16 M64 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><circle cx="45" cy="8" r="3" fill="#e8c37a"/><circle cx="23" cy="-7" r="2" fill="#fff1bd"/><circle cx="60" cy="1" r="2" fill="#b53a46"/></g></svg></div><div class="side-evergreen right" aria-hidden="true"><svg viewBox="0 0 110 550" xmlns="http://www.w3.org/2000/svg"><g transform="translate(15 25) rotate(-12)"><path d="M0 0 Q35 -10 75 8" stroke="#795d39" stroke-width="2" fill="none"/><path d="M0 0 l-8 -12 M0 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M4 0 l-9 -13 M4 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M8 0 l-10 -14 M8 0 l-9 13" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M12 0 l-11 -15 M12 0 l-7 14" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M16 0 l-8 -16 M16 0 l-8 15" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M20 0 l-9 -17 M20 0 l-9 11" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M24 0 l-10 -12 M24 0 l-7 12" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M28 0 l-11 -13 M28 0 l-8 13" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M32 0 l-8 -14 M32 0 l-9 14" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M36 0 l-9 -15 M36 0 l-7 15" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M40 0 l-10 -16 M40 0 l-8 11" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M44 0 l-11 -17 M44 0 l-9 12" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M48 0 l-8 -12 M48 0 l-7 13" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M52 0 l-9 -13 M52 0 l-8 14" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M56 0 l-10 -14 M56 0 l-9 15" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M60 0 l-11 -15 M60 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M64 0 l-8 -16 M64 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><circle cx="45" cy="8" r="3" fill="#e8c37a"/><circle cx="23" cy="-7" r="2" fill="#fff1bd"/><circle cx="60" cy="1" r="2" fill="#b53a46"/></g><g transform="translate(20.79795918513922 60) rotate(12)"><path d="M0 0 Q35 -10 75 8" stroke="#795d39" stroke-width="2" fill="none"/><path d="M0 0 l-8 -12 M0 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M4 0 l-9 -13 M4 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M8 0 l-10 -14 M8 0 l-9 13" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M12 0 l-11 -15 M12 0 l-7 14" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M16 0 l-8 -16 M16 0 l-8 15" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M20 0 l-9 -17 M20 0 l-9 11" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M24 0 l-10 -12 M24 0 l-7 12" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M28 0 l-11 -13 M28 0 l-8 13" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M32 0 l-8 -14 M32 0 l-9 14" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M36 0 l-9 -15 M36 0 l-7 15" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M40 0 l-10 -16 M40 0 l-8 11" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M44 0 l-11 -17 M44 0 l-9 12" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M48 0 l-8 -12 M48 0 l-7 13" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M52 0 l-9 -13 M52 0 l-8 14" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M56 0 l-10 -14 M56 0 l-9 15" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M60 0 l-11 -15 M60 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M64 0 l-8 -16 M64 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><circle cx="45" cy="8" r="3" fill="#e8c37a"/><circle cx="23" cy="-7" r="2" fill="#fff1bd"/><circle cx="60" cy="1" r="2" fill="#b53a46"/></g><g transform="translate(23.86904756989614 95) rotate(-12)"><path d="M0 0 Q35 -10 75 8" stroke="#795d39" stroke-width="2" fill="none"/><path d="M0 0 l-8 -12 M0 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M4 0 l-9 -13 M4 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M8 0 l-10 -14 M8 0 l-9 13" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M12 0 l-11 -15 M12 0 l-7 14" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M16 0 l-8 -16 M16 0 l-8 15" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M20 0 l-9 -17 M20 0 l-9 11" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M24 0 l-10 -12 M24 0 l-7 12" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M28 0 l-11 -13 M28 0 l-8 13" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M32 0 l-8 -14 M32 0 l-9 14" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M36 0 l-9 -15 M36 0 l-7 15" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M40 0 l-10 -16 M40 0 l-8 11" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M44 0 l-11 -17 M44 0 l-9 12" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M48 0 l-8 -12 M48 0 l-7 13" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M52 0 l-9 -13 M52 0 l-8 14" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M56 0 l-10 -14 M56 0 l-9 15" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M60 0 l-11 -15 M60 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M64 0 l-8 -16 M64 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><circle cx="45" cy="8" r="3" fill="#e8c37a"/><circle cx="23" cy="-7" r="2" fill="#fff1bd"/><circle cx="60" cy="1" r="2" fill="#b53a46"/></g><g transform="translate(22.768884299839865 130) rotate(12)"><path d="M0 0 Q35 -10 75 8" stroke="#795d39" stroke-width="2" fill="none"/><path d="M0 0 l-8 -12 M0 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M4 0 l-9 -13 M4 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M8 0 l-10 -14 M8 0 l-9 13" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M12 0 l-11 -15 M12 0 l-7 14" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M16 0 l-8 -16 M16 0 l-8 15" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M20 0 l-9 -17 M20 0 l-9 11" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M24 0 l-10 -12 M24 0 l-7 12" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M28 0 l-11 -13 M28 0 l-8 13" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M32 0 l-8 -14 M32 0 l-9 14" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M36 0 l-9 -15 M36 0 l-7 15" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M40 0 l-10 -16 M40 0 l-8 11" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M44 0 l-11 -17 M44 0 l-9 12" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M48 0 l-8 -12 M48 0 l-7 13" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M52 0 l-9 -13 M52 0 l-8 14" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M56 0 l-10 -14 M56 0 l-9 15" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M60 0 l-11 -15 M60 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M64 0 l-8 -16 M64 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><circle cx="45" cy="8" r="3" fill="#e8c37a"/><circle cx="23" cy="-7" r="2" fill="#fff1bd"/><circle cx="60" cy="1" r="2" fill="#b53a46"/></g><g transform="translate(18.014893351403146 165) rotate(-12)"><path d="M0 0 Q35 -10 75 8" stroke="#795d39" stroke-width="2" fill="none"/><path d="M0 0 l-8 -12 M0 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M4 0 l-9 -13 M4 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M8 0 l-10 -14 M8 0 l-9 13" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M12 0 l-11 -15 M12 0 l-7 14" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M16 0 l-8 -16 M16 0 l-8 15" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M20 0 l-9 -17 M20 0 l-9 11" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M24 0 l-10 -12 M24 0 l-7 12" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M28 0 l-11 -13 M28 0 l-8 13" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M32 0 l-8 -14 M32 0 l-9 14" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M36 0 l-9 -15 M36 0 l-7 15" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M40 0 l-10 -16 M40 0 l-8 11" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M44 0 l-11 -17 M44 0 l-9 12" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M48 0 l-8 -12 M48 0 l-7 13" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M52 0 l-9 -13 M52 0 l-8 14" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M56 0 l-10 -14 M56 0 l-9 15" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M60 0 l-11 -15 M60 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M64 0 l-8 -16 M64 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><circle cx="45" cy="8" r="3" fill="#e8c37a"/><circle cx="23" cy="-7" r="2" fill="#fff1bd"/><circle cx="60" cy="1" r="2" fill="#b53a46"/></g><g transform="translate(11.842950950793421 200) rotate(12)"><path d="M0 0 Q35 -10 75 8" stroke="#795d39" stroke-width="2" fill="none"/><path d="M0 0 l-8 -12 M0 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M4 0 l-9 -13 M4 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M8 0 l-10 -14 M8 0 l-9 13" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M12 0 l-11 -15 M12 0 l-7 14" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M16 0 l-8 -16 M16 0 l-8 15" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M20 0 l-9 -17 M20 0 l-9 11" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M24 0 l-10 -12 M24 0 l-7 12" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M28 0 l-11 -13 M28 0 l-8 13" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M32 0 l-8 -14 M32 0 l-9 14" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M36 0 l-9 -15 M36 0 l-7 15" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M40 0 l-10 -16 M40 0 l-8 11" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M44 0 l-11 -17 M44 0 l-9 12" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M48 0 l-8 -12 M48 0 l-7 13" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M52 0 l-9 -13 M52 0 l-8 14" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M56 0 l-10 -14 M56 0 l-9 15" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M60 0 l-11 -15 M60 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M64 0 l-8 -16 M64 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><circle cx="45" cy="8" r="3" fill="#e8c37a"/><circle cx="23" cy="-7" r="2" fill="#fff1bd"/><circle cx="60" cy="1" r="2" fill="#b53a46"/></g><g transform="translate(7.155818048277711 235) rotate(-12)"><path d="M0 0 Q35 -10 75 8" stroke="#795d39" stroke-width="2" fill="none"/><path d="M0 0 l-8 -12 M0 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M4 0 l-9 -13 M4 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M8 0 l-10 -14 M8 0 l-9 13" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M12 0 l-11 -15 M12 0 l-7 14" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M16 0 l-8 -16 M16 0 l-8 15" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M20 0 l-9 -17 M20 0 l-9 11" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M24 0 l-10 -12 M24 0 l-7 12" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M28 0 l-11 -13 M28 0 l-8 13" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M32 0 l-8 -14 M32 0 l-9 14" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M36 0 l-9 -15 M36 0 l-7 15" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M40 0 l-10 -16 M40 0 l-8 11" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M44 0 l-11 -17 M44 0 l-9 12" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M48 0 l-8 -12 M48 0 l-7 13" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M52 0 l-9 -13 M52 0 l-8 14" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M56 0 l-10 -14 M56 0 l-9 15" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M60 0 l-11 -15 M60 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M64 0 l-8 -16 M64 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><circle cx="45" cy="8" r="3" fill="#e8c37a"/><circle cx="23" cy="-7" r="2" fill="#fff1bd"/><circle cx="60" cy="1" r="2" fill="#b53a46"/></g><g transform="translate(6.157926486381006 270) rotate(12)"><path d="M0 0 Q35 -10 75 8" stroke="#795d39" stroke-width="2" fill="none"/><path d="M0 0 l-8 -12 M0 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M4 0 l-9 -13 M4 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M8 0 l-10 -14 M8 0 l-9 13" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M12 0 l-11 -15 M12 0 l-7 14" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M16 0 l-8 -16 M16 0 l-8 15" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M20 0 l-9 -17 M20 0 l-9 11" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M24 0 l-10 -12 M24 0 l-7 12" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M28 0 l-11 -13 M28 0 l-8 13" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M32 0 l-8 -14 M32 0 l-9 14" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M36 0 l-9 -15 M36 0 l-7 15" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M40 0 l-10 -16 M40 0 l-8 11" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M44 0 l-11 -17 M44 0 l-9 12" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M48 0 l-8 -12 M48 0 l-7 13" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M52 0 l-9 -13 M52 0 l-8 14" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M56 0 l-10 -14 M56 0 l-9 15" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M60 0 l-11 -15 M60 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M64 0 l-8 -16 M64 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><circle cx="45" cy="8" r="3" fill="#e8c37a"/><circle cx="23" cy="-7" r="2" fill="#fff1bd"/><circle cx="60" cy="1" r="2" fill="#b53a46"/></g><g transform="translate(9.318600259149106 305) rotate(-12)"><path d="M0 0 Q35 -10 75 8" stroke="#795d39" stroke-width="2" fill="none"/><path d="M0 0 l-8 -12 M0 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M4 0 l-9 -13 M4 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M8 0 l-10 -14 M8 0 l-9 13" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M12 0 l-11 -15 M12 0 l-7 14" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M16 0 l-8 -16 M16 0 l-8 15" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M20 0 l-9 -17 M20 0 l-9 11" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M24 0 l-10 -12 M24 0 l-7 12" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M28 0 l-11 -13 M28 0 l-8 13" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M32 0 l-8 -14 M32 0 l-9 14" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M36 0 l-9 -15 M36 0 l-7 15" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M40 0 l-10 -16 M40 0 l-8 11" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M44 0 l-11 -17 M44 0 l-9 12" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M48 0 l-8 -12 M48 0 l-7 13" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M52 0 l-9 -13 M52 0 l-8 14" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M56 0 l-10 -14 M56 0 l-9 15" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M60 0 l-11 -15 M60 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M64 0 l-8 -16 M64 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><circle cx="45" cy="8" r="3" fill="#e8c37a"/><circle cx="23" cy="-7" r="2" fill="#fff1bd"/><circle cx="60" cy="1" r="2" fill="#b53a46"/></g><g transform="translate(15.151325104359147 340) rotate(12)"><path d="M0 0 Q35 -10 75 8" stroke="#795d39" stroke-width="2" fill="none"/><path d="M0 0 l-8 -12 M0 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M4 0 l-9 -13 M4 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M8 0 l-10 -14 M8 0 l-9 13" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M12 0 l-11 -15 M12 0 l-7 14" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M16 0 l-8 -16 M16 0 l-8 15" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M20 0 l-9 -17 M20 0 l-9 11" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M24 0 l-10 -12 M24 0 l-7 12" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M28 0 l-11 -13 M28 0 l-8 13" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M32 0 l-8 -14 M32 0 l-9 14" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M36 0 l-9 -15 M36 0 l-7 15" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M40 0 l-10 -16 M40 0 l-8 11" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M44 0 l-11 -17 M44 0 l-9 12" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M48 0 l-8 -12 M48 0 l-7 13" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M52 0 l-9 -13 M52 0 l-8 14" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M56 0 l-10 -14 M56 0 l-9 15" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M60 0 l-11 -15 M60 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M64 0 l-8 -16 M64 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><circle cx="45" cy="8" r="3" fill="#e8c37a"/><circle cx="23" cy="-7" r="2" fill="#fff1bd"/><circle cx="60" cy="1" r="2" fill="#b53a46"/></g><g transform="translate(20.9128793884691 375) rotate(-12)"><path d="M0 0 Q35 -10 75 8" stroke="#795d39" stroke-width="2" fill="none"/><path d="M0 0 l-8 -12 M0 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M4 0 l-9 -13 M4 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M8 0 l-10 -14 M8 0 l-9 13" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M12 0 l-11 -15 M12 0 l-7 14" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M16 0 l-8 -16 M16 0 l-8 15" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M20 0 l-9 -17 M20 0 l-9 11" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M24 0 l-10 -12 M24 0 l-7 12" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M28 0 l-11 -13 M28 0 l-8 13" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M32 0 l-8 -14 M32 0 l-9 14" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M36 0 l-9 -15 M36 0 l-7 15" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M40 0 l-10 -16 M40 0 l-8 11" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M44 0 l-11 -17 M44 0 l-9 12" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M48 0 l-8 -12 M48 0 l-7 13" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M52 0 l-9 -13 M52 0 l-8 14" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M56 0 l-10 -14 M56 0 l-9 15" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M60 0 l-11 -15 M60 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M64 0 l-8 -16 M64 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><circle cx="45" cy="8" r="3" fill="#e8c37a"/><circle cx="23" cy="-7" r="2" fill="#fff1bd"/><circle cx="60" cy="1" r="2" fill="#b53a46"/></g><g transform="translate(23.893514104893 410) rotate(12)"><path d="M0 0 Q35 -10 75 8" stroke="#795d39" stroke-width="2" fill="none"/><path d="M0 0 l-8 -12 M0 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M4 0 l-9 -13 M4 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M8 0 l-10 -14 M8 0 l-9 13" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M12 0 l-11 -15 M12 0 l-7 14" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M16 0 l-8 -16 M16 0 l-8 15" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M20 0 l-9 -17 M20 0 l-9 11" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M24 0 l-10 -12 M24 0 l-7 12" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M28 0 l-11 -13 M28 0 l-8 13" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M32 0 l-8 -14 M32 0 l-9 14" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M36 0 l-9 -15 M36 0 l-7 15" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M40 0 l-10 -16 M40 0 l-8 11" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M44 0 l-11 -17 M44 0 l-9 12" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M48 0 l-8 -12 M48 0 l-7 13" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M52 0 l-9 -13 M52 0 l-8 14" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M56 0 l-10 -14 M56 0 l-9 15" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M60 0 l-11 -15 M60 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M64 0 l-8 -16 M64 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><circle cx="45" cy="8" r="3" fill="#e8c37a"/><circle cx="23" cy="-7" r="2" fill="#fff1bd"/><circle cx="60" cy="1" r="2" fill="#b53a46"/></g><g transform="translate(22.691390172794534 445) rotate(-12)"><path d="M0 0 Q35 -10 75 8" stroke="#795d39" stroke-width="2" fill="none"/><path d="M0 0 l-8 -12 M0 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M4 0 l-9 -13 M4 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M8 0 l-10 -14 M8 0 l-9 13" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M12 0 l-11 -15 M12 0 l-7 14" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M16 0 l-8 -16 M16 0 l-8 15" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M20 0 l-9 -17 M20 0 l-9 11" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M24 0 l-10 -12 M24 0 l-7 12" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M28 0 l-11 -13 M28 0 l-8 13" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M32 0 l-8 -14 M32 0 l-9 14" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M36 0 l-9 -15 M36 0 l-7 15" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M40 0 l-10 -16 M40 0 l-8 11" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M44 0 l-11 -17 M44 0 l-9 12" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M48 0 l-8 -12 M48 0 l-7 13" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M52 0 l-9 -13 M52 0 l-8 14" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M56 0 l-10 -14 M56 0 l-9 15" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M60 0 l-11 -15 M60 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M64 0 l-8 -16 M64 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><circle cx="45" cy="8" r="3" fill="#e8c37a"/><circle cx="23" cy="-7" r="2" fill="#fff1bd"/><circle cx="60" cy="1" r="2" fill="#b53a46"/></g><g transform="translate(17.87188526114417 480) rotate(12)"><path d="M0 0 Q35 -10 75 8" stroke="#795d39" stroke-width="2" fill="none"/><path d="M0 0 l-8 -12 M0 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M4 0 l-9 -13 M4 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M8 0 l-10 -14 M8 0 l-9 13" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M12 0 l-11 -15 M12 0 l-7 14" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M16 0 l-8 -16 M16 0 l-8 15" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M20 0 l-9 -17 M20 0 l-9 11" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M24 0 l-10 -12 M24 0 l-7 12" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M28 0 l-11 -13 M28 0 l-8 13" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M32 0 l-8 -14 M32 0 l-9 14" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M36 0 l-9 -15 M36 0 l-7 15" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M40 0 l-10 -16 M40 0 l-8 11" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M44 0 l-11 -17 M44 0 l-9 12" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M48 0 l-8 -12 M48 0 l-7 13" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M52 0 l-9 -13 M52 0 l-8 14" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M56 0 l-10 -14 M56 0 l-9 15" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M60 0 l-11 -15 M60 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M64 0 l-8 -16 M64 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><circle cx="45" cy="8" r="3" fill="#e8c37a"/><circle cx="23" cy="-7" r="2" fill="#fff1bd"/><circle cx="60" cy="1" r="2" fill="#b53a46"/></g><g transform="translate(11.70168783673266 515) rotate(-12)"><path d="M0 0 Q35 -10 75 8" stroke="#795d39" stroke-width="2" fill="none"/><path d="M0 0 l-8 -12 M0 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M4 0 l-9 -13 M4 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M8 0 l-10 -14 M8 0 l-9 13" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M12 0 l-11 -15 M12 0 l-7 14" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M16 0 l-8 -16 M16 0 l-8 15" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M20 0 l-9 -17 M20 0 l-9 11" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M24 0 l-10 -12 M24 0 l-7 12" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M28 0 l-11 -13 M28 0 l-8 13" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M32 0 l-8 -14 M32 0 l-9 14" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M36 0 l-9 -15 M36 0 l-7 15" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M40 0 l-10 -16 M40 0 l-8 11" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M44 0 l-11 -17 M44 0 l-9 12" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M48 0 l-8 -12 M48 0 l-7 13" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M52 0 l-9 -13 M52 0 l-8 14" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><path d="M56 0 l-10 -14 M56 0 l-9 15" stroke="#729475" stroke-width="2" stroke-linecap="round"/><path d="M60 0 l-11 -15 M60 0 l-7 11" stroke="#214b37" stroke-width="2" stroke-linecap="round"/><path d="M64 0 l-8 -16 M64 0 l-8 12" stroke="#47795a" stroke-width="2" stroke-linecap="round"/><circle cx="45" cy="8" r="3" fill="#e8c37a"/><circle cx="23" cy="-7" r="2" fill="#fff1bd"/><circle cx="60" cy="1" r="2" fill="#b53a46"/></g></svg></div>
+<script>
+(()=>{let first=false;try{first=!sessionStorage.getItem("welcomeSeen");}catch(e){}
+if(!first||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+document.body.classList.add("welcome-pending");
+document.addEventListener("DOMContentLoaded",async()=>{
+const img=document.querySelector(".hero-photo");
+let timer;
+try{
+await Promise.race([img.decode().catch(()=>{}),new Promise(resolve=>{timer=setTimeout(resolve,3000);})]);
+}finally{
+clearTimeout(timer);
+document.body.classList.remove("welcome-pending");
+document.body.classList.add("welcome");
+try{sessionStorage.setItem("welcomeSeen","1");}catch(e){}
+setTimeout(()=>document.body.classList.remove("welcome"),5000);
+}
+},{once:true});
+})();
+</script>
+
+<header>
+  <h1><svg class="name-heart" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M20 32 C16 28 5 21 5 13 C5 4 16 3 20 11 C24 3 35 4 35 13 C35 21 24 28 20 32Z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M20 26 C16 23 10 18 10 13 C10 8 16 8 20 16 C24 8 30 8 30 13 C30 18 24 23 20 26Z" fill="currentColor" opacity=".7"/></svg><span>Unser Adventskalender</span><svg class="name-heart" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><path d="M20 32 C16 28 5 21 5 13 C5 4 16 3 20 11 C24 3 35 4 35 13 C35 21 24 28 20 32Z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M20 26 C16 23 10 18 10 13 C10 8 16 8 20 16 C24 8 30 8 30 13 C30 18 24 23 20 26Z" fill="currentColor" opacity=".7"/></svg></h1>
+  <p class="hero-year">Sissi &amp; George <span aria-hidden="true">·</span> 2026</p>
+  <img class="hero-photo" src="Bilder/Titelbild.png" alt="Sissi und George halten sich in einem goldenen Herzen an der Hand" width="1402" height="1122" fetchpriority="high" loading="eager" onerror="this.classList.remove('hero-loaded')" onload="this.classList.add('hero-loaded')">
+  <h2 class="hero-title"><span class="desktop-text-line">24 Türchen voller Herzklopfen,</span> <span class="desktop-text-line">Gänsehaut und unvergesslicher Momente.</span></h2>
+  <p class="hero-intro"><span class="desktop-text-line">Jede Erinnerung ist ein kleiner Schatz,</span> <span class="desktop-text-line">jede Geschichte der Schlüssel zu einem musikalischen Geheimnis.</span></p>
+  <section class="riddle-invitation"><h2><span class="desktop-text-line">Folge den Spuren unserer Liebe</span> <span class="desktop-text-line">und entdecke ihre verborgenen Melodien.</span></h2><p><em>Bist du bereit für unser kleines Abenteuer, mein Schnuffel?</em></p></section>
+</header>
+
+<div class="controls">
+  <button id="modeButton" onclick="toggleMode()">
+    Vorschau · Alle 24 Türchen entdecken
+  </button>
+</div>
+
+<div class="calendar-flourish" aria-hidden="true"><span>✧</span><span>♡</span><span>✧</span></div>
+<main id="calendar" class="calendar"></main>
+<div style="text-align:center"><button id="epilogueEntry" hidden type="button">Unsere musikalische Reise ♡</button></div>
+<dialog id="epilogueDialog" aria-labelledby="epilogueTitle"><h2 id="epilogueTitle">Unsere Playlist für Waja</h2><div id="epilogueArt"><img src="Bilder/epilogue.png" alt="Sissi und George – Unsere Playlist für Waja" loading="lazy"><div id="epilogueMagic" aria-hidden="true"></div><div class="epilogueLinks"><a href="https://open.spotify.com/playlist/6q9Ku5xn0B5YVEhiiqGy7a" target="_blank" rel="noopener noreferrer">Spotify</a><a href="https://youtube.com/playlist?list=PLIF2nUiMyNE4" target="_blank" rel="noopener noreferrer">YouTube</a></div></div><button id="epilogueBack" type="button">Zum Adventskalender</button></dialog>
+<div class="calendar-flourish lower" aria-hidden="true"><span>✧</span><span>♡</span><span>✧</span></div>
+
+<div id="overlay" class="overlay"
+     onclick="if(event.target===this)closeDoor()">
+  <section class="panel" role="dialog"
+           aria-modal="true" aria-labelledby="doorTitle">
+    <button class="close" onclick="closeDoor()"
+            aria-label="Schließen">✕</button>
+
+    <h2 id="doorTitle" tabindex="-1"></h2>
+
+    <div id="scene" class="scene"></div>
+
+    <p id="message" class="message"></p>
+
+    <div id="pilotStage">
+    <section id="riddlePilot" hidden aria-label="Musikalisches Rätsel">
+      <div id="pilotQuestion"><h3>Welche Melodie versteckt sich hier?</h3>
+      <p>Schau genau hin, lies zwischen den Zeilen und hör auf dein Herz.</p></div>
+      <div id="pilotHints" aria-live="polite"></div>
+      <button id="pilotHint" type="button">Ein kleiner Hinweis</button>
+      <button id="pilotReveal" type="button">Unsere Melodie enthüllen</button>
+      <div id="pilotAnswer" hidden aria-live="polite"></div>
+    </section>
+    <div id="pilotMusic">
+    <div class="music-divider" aria-hidden="true">✧ ♡ ✧</div>
+    <h3 class="music-heading">Eine Melodie für diesen Moment</h3>
+    <p id="pilotListening" hidden>Lass uns unsere Melodie hören.</p>
+
+    <div id="musicChoices" class="music-links" role="group" aria-label="Integrierten Musikplayer auswählen"><button type="button" data-service="spotify" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1ed760"/><path d="M5.5 9Q12 6 18.5 10M6.5 12.5Q12 10 17.5 13.5M8 16Q12 14 16 16.5" fill="none" stroke="#12382a" stroke-width="1.7" stroke-linecap="round"/></svg><span>Spotify</span><span class="service-check" aria-hidden="true">✓</span></button><button type="button" data-service="youtube" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="5" fill="#ff0033"/><path d="M10 8L16 12L10 16Z" fill="white"/></svg><span>YouTube</span><span class="service-check" aria-hidden="true">✓</span></button></div>
+    <div id="embeddedMusic" aria-live="polite"></div>
+    <p class="external-music-caption">Ganze Melodie im Musikdienst hören</p>
+    <div class="music-links external-music-links">
+      <a id="spotify" class="music spotify"
+         target="_blank" rel="noopener noreferrer" aria-label="Spotify extern öffnen" title="Spotify extern öffnen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1ed760"/><path d="M5.5 9Q12 6 18.5 10M6.5 12.5Q12 10 17.5 13.5M8 16Q12 14 16 16.5" fill="none" stroke="#12382a" stroke-width="1.7" stroke-linecap="round"/></svg>
+      </a>
+      <a id="youtube" class="music youtube"
+         target="_blank" rel="noopener noreferrer" aria-label="YouTube extern öffnen" title="YouTube extern öffnen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4" width="22" height="16" rx="5" fill="#ff0033"/><path d="M10 8L16 12L10 16Z" fill="white"/></svg>
+      </a>
+    </div>
+
+    <p id="musicPreference" aria-live="polite"></p>
+    <button id="forgetMusic" type="button" hidden>Musikdienst ändern</button>
+    <div id="reveal" class="reveal" aria-live="polite"></div>
+    </div>
+    </div>
+
+    <div class="navigation">
+      <button id="prevDoor" onclick="navigate(-1)">← Zurück</button>
+      <button id="nextDoor" onclick="if(current===23)finishEpilogueDoor();else navigate(1)">Weiter →</button>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <p class="dedication">Für dich, Waja.</p>
+  <p>Weil die schönsten Geschenke keine Dinge sind,<br>sondern Momente, die für immer im Herzen bleiben.</p>
+</footer>
+
+<script>
+const playlist = [
+  ["ABBA","I Do, I Do, I Do, I Do, I Do"],
+  ["John Legend","All of Me"],
+  ["Ed Sheeran","Perfect"],
+  ["Bruno Mars","Just the Way You Are"],
+  ["Elvis Presley","Can't Help Falling in Love"],
+  ["Ben E. King","Stand By Me"],
+  ["Blümchen","Herz an Herz"],
+  ["Bryan Adams","(Everything I Do) I Do It for You"],
+  ["The Temptations","My Girl"],
+  ["Whitney Houston","I Will Always Love You"],
+  ["ABBA","Dancing Queen"],
+  ["Phil Collins","You'll Be in My Heart"],
+  ["GroßstadtEngel","Gute Laune"],
+  ["Queen","Don't Stop Me Now"],
+  ["Berlin","Take My Breath Away"],
+  ["Helene Fischer & Florian Silbereisen","Schau mal herein"],
+  ["Silbermond","Das Beste"],
+  ["Adel Tawil","Lieder"],
+  ["Elton John","Can You Feel the Love Tonight"],
+  ["Bill Medley & Jennifer Warnes","(I've Had) The Time of My Life"],
+  ["The Beatles","All You Need Is Love"],
+  ["Mark Forster","194 Länder"],
+  ["Céline Dion","My Heart Will Go On"],
+  ["ENKAY","Du bist toll"]
+];
+
+const scenes = [
+  ["💍","Mein Herz sagt Ja zu dir – heute, morgen und immer wieder."],
+  ["💚","Ich liebe dich mit allem, was mich ausmacht, und für alles, was dich ausmacht."],
+  ["🛷","Wenn wir zusammen lachen und die Welt um uns herum vergessen, ist für mich alles perfekt."],
+  ["🎄","Es sind all die kleinen Dinge, die dich zu etwas ganz Besonderem für mich machen."],
+  ["🏙️","Ich habe mir nicht ausgesucht, mich in dich zu verlieben – mein Herz war einfach schneller als mein Verstand."],
+  ["🦢","Zusammen mit dir ist jeder Tag voller Wärme."],
+  ["🍪","Wenn unsere Herzen verschmelzen, wird aus einem Ich und einem Du ein Wir."],
+  ["🌊","Mit dir möchte ich in eiskalte Wellen springen und jedes Abenteuer des Lebens teilen."],
+  ["☃️","Du bist mein Halt, der mich sanft übers Glatteis führt."],
+  ["🎬","Ich möchte für dich der Mensch sein, bei dem du dich fallen lassen kannst, ohne Angst haben zu müssen, zu fallen."],
+  ["🎤","Mit dir möchte ich auch noch im hohen Alter völlig verrückt durchs Wohnzimmer tanzen."],
+  ["🌿","Du hast nicht nur einen Platz in meinem Herzen gefunden – du bist ein Teil davon geworden."],
+  ["🎢","Wenn das Leben eine Achterbahn ist, möchte ich mit dir in der ersten Reihe sitzen."],
+  ["🚆","Mit dir möchte ich aufbrechen, ohne immer zu wissen, wohin – und ankommen, ohne dass unsere Reise jemals endet."],
+  ["✈️","Ich wünsche mir, dass du mir auch in vielen Jahren noch mit einem einzigen Blick den Atem raubst."],
+  ["🎭","Schau mal herein – in meine Gedanken, meine Träume und meine kleine verrückte Welt. Ich möchte all das mit dir teilen."],
+  ["🕯️","Du bist der Mensch, bei dem ich manchmal innehalte, dich anschaue und einfach nur denke: Was habe ich für ein Glück."],
+  ["🌍","Manche Lieder erinnern mich an besondere Momente – die schönsten davon erinnern mich an dich."],
+  ["🦁","Es gibt Augenblicke, in denen unsere Herzen miteinander sprechen, während unsere Lippen schweigen."],
+  ["💃","Die schönsten Momente unseres Lebens sind vielleicht noch gar nicht passiert – und genau darauf freue ich mich mit dir."],
+  ["🚌","Ich möchte mit dir ein Leben führen, das nicht reich an Dingen, sondern reich an Liebe und Erinnerungen ist."],
+  ["🎡","194 Länder und unzählige wunderschöne Orte – doch mein Zuhause hat keine Adresse, sondern deinen Namen."],
+  ["🚢","Auch wenn die Zeit ihre Spuren an uns hinterlässt, wünsche ich mir, dass unsere Herzen niemals aufhören, füreinander zu schlagen."],
+  ["🎁","Für dich, Waja.\n\n24 Türchen, 24 Melodien und 24 kleine Liebeserklärungen – und doch reichen sie nicht aus, um dir zu sagen, was du mir bedeutest.\n\nMit dir möchte ich lachen, tanzen, träumen, verrückt sein, die Welt entdecken und gemeinsam alt werden.\n\nIch möchte mit dir Erinnerungen sammeln, die uns noch in vielen Jahren zum Lächeln bringen.\n\nDenn das schönste Geschenk ist für mich nicht das, was unter dem Weihnachtsbaum liegt, sondern der Mensch, mit dem ich davor sitzen darf.\n\nDu bist toll. Genau so, wie du bist.\n\nIch liebe dich.\n\nFrohe Weihnachten, mein Herz."]
+];
+
+let preferredMusic = "";
+try { preferredMusic = localStorage.getItem("preferredMusic") || ""; } catch(e) {}
+if (!["spotify","youtube"].includes(preferredMusic)) preferredMusic = "";
+// Verified-by-user track mapping can be extended independently of the player.
+const musicTracks = {
+  1:{spotify:"0x5BKBAcia1th7UzcoHnD1",youtube:"tW3HN_pvbE4"},
+  2:{spotify:"4WeDrkHhnWCqp2nzSAF5g1",youtube:"450p7goxZqg"},
+  3:{spotify:"7MrwUH24amLETziakVDi5h",youtube:"2Vv-BfVoq4g"},
+  4:{spotify:"47Slg6LuqLaX0VodpSCvPt",youtube:"LjhCEhWiKXk"},
+  5:{spotify:"44AyOl4qVkzS48vBsbNXaC",youtube:"vGJTaP6anOU"},
+  6:{spotify:"3SdTKo2uVsxFblQjpScoHy",youtube:"dTd2ylacYNU"},
+  7:{spotify:"1X7654uBsdVKnZAqyIJT7y",youtube:"eGUsqIPurNQ"},
+  8:{spotify:"1Eb90nmqTrxylKFhcUzW8P",youtube:"Y0pdQU87dc8"},
+  9:{spotify:"745H5CctFr12Mo7cqa1BMH",youtube:"y3KJ7d2qBoA"},
+  10:{spotify:"4eHbdreAnSOrDDsFfc4Fpm",youtube:"3JWTaaS7LdU"},
+  11:{spotify:"2ATDkfqprlNNe9mYWodgdc",youtube:"xFrGuyw1V8s"},
+  12:{spotify:"3QqcdSt1V12CFk5NbIJGBh",youtube:"JIVaUcE4kAM"},
+  13:{spotify:"7fapAlfgJf6EzlviBqJb4f",youtube:"_lJv09v7kpI"},
+  14:{spotify:"2JmZGZMlDu90ngd74T05Ue",youtube:"HgzGwKwLmgM"},
+  15:{spotify:"15MJ5NThPjj6xhPcts8MiY",youtube:"Bx51eegLTY8"},
+  16:{spotify:"0f6pPvxwkvBFaIpfhAQHgt",youtube:"5EsEJRXlrGk"},
+  17:{spotify:"3FEhbAkm1Dy21UvhbYhFM3",youtube:"LyYAQHDMqfA"},
+  18:{spotify:"2ZoO0uLQRp2WhTlyIH8PJf",youtube:"kiMG_JV2gbo"},
+  19:{spotify:"0EANX0OVKSCcmarY50Xa4p",youtube:"5oJDPvBjRHQ"},
+  20:{spotify:"6mLVtOXSp8zzUVbQGLetBA",youtube:"OFr_W6OX8oE"},
+  21:{spotify:"5zqJlEJcn0EfnvAScH8swK",youtube:"_7xMfIp-irg"},
+  22:{spotify:"6kga9ZYARzHBprnLOENrMQ",youtube:"7bczvKRhycA"},
+  23:{spotify:"6e7N7cQ8MuPtu3FweRQYJz",youtube:"Qz9RTOKpLsM"},
+  24:{spotify:"6qdnFE7DmhNyXOuDKhtA0X",youtube:"-hH1kTj6vws"}
+};
+let musicTimer=null, musicTransitionTimer=null, imageReady=false;
+// 06.2.0.61 – provider API playback, scoped to the current door.
+let musicSession=null;
+// 06.2.0.62 – Apple mobile browsers: warm the preferred provider before reveal.
+const appleMobile=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+function warmMobileMusic(){if(appleMobile)musicApi(preferredMusic||"spotify");}
+let spotifyApiPromise=null,youtubeApiPromise=null;
+function musicApi(service){
+  if(service==="spotify"){
+    if(!spotifyApiPromise)spotifyApiPromise=new Promise(resolve=>{
+      window.onSpotifyIframeApiReady=resolve;
+      const script=document.createElement("script");script.src="https://open.spotify.com/embed/iframe-api/v1";script.async=true;script.onerror=()=>resolve(null);document.head.appendChild(script);
+      setTimeout(()=>resolve(null),8000);
+    });
+    return spotifyApiPromise;
+  }
+  if(!youtubeApiPromise)youtubeApiPromise=new Promise(resolve=>{
+    if(window.YT&&window.YT.Player){resolve(window.YT);return;}
+    window.onYouTubeIframeAPIReady=()=>resolve(window.YT);
+    const script=document.createElement("script");script.src="https://www.youtube.com/iframe_api";script.async=true;script.onerror=()=>resolve(null);document.head.appendChild(script);
+    setTimeout(()=>resolve(null),8000);
+  });
+  return youtubeApiPromise;
+}
+function musicAlive(session){return musicSession===session&&$("overlay").classList.contains("visible");}
+function musicStatus(session,playing){
+  if(musicAlive(session)&&!session.failed){session.note.textContent=playing?"Genieße unsere heutige Melodie. ♡":"Tippe auf Play und genieße unsere Melodie.";if(session.retry)session.retry.hidden=playing;}
+}
+function startEmbeddedPlayback(){
+  const session=musicSession;
+  if(!session||!musicAlive(session)||session.failed)return;
+  session.requested=true;
+  if(pilotAnimating||magicSoundBus||pilotLocked()||session.started||!session.controller||!session.ready)return;
+  session.started=true;
+  if(session.retry)session.retry.hidden=false;
+  try{if(session.service==="spotify")session.controller.play();else session.controller.playVideo();}catch(e){musicStatus(session,false);}
+}
+function stopEmbeddedMusic(){
+  clearTimeout(musicTimer);musicTimer=null;
+  clearTimeout(musicTransitionTimer);musicTransitionTimer=null;
+  const previous=musicSession;musicSession=null;
+  if(previous&&previous.controller){try{previous.controller.destroy();}catch(e){}}
+  $("embeddedMusic").replaceChildren();
+}
+function showEmbeddedMusic(preparingMobile=false){
+  stopEmbeddedMusic();
+  if(!imageReady || !$("overlay").classList.contains("visible") || (pilotLocked()&&!preparingMobile))return;
+  const service=pilotChoosing?"":preferredMusic||"spotify";
+  if(!service)return;
+  if(magicSoundBus){
+    const door=current;
+    musicTransitionTimer=setTimeout(()=>{if(current===door)showEmbeddedMusic(preparingMobile);},100);
+    return;
+  }
+  const id=musicTracks[current+1]?.[service];
+  if(!id){$("embeddedMusic").textContent="Für diesen Song wird der direkte Player-Link noch ergänzt. Du kannst ihn bereits extern öffnen.";return;}
+  const host=document.createElement("div");host.className="music-api-host "+(service==="spotify"?"spotify-frame":"youtube-frame");
+  const note=document.createElement("p");note.textContent="Tippe auf Play und genieße unsere Melodie.";
+  $("embeddedMusic").append(host,note);
+  const session={service,note,controller:null,ready:false,requested:!preparingMobile,started:false};
+  musicSession=session;
+  if(appleMobile){
+    const retry=document.createElement("button");retry.type="button";retry.className="mobile-music-retry";retry.textContent="Melodie starten";retry.hidden=true;
+    session.retry=retry;note.after(retry);
+    retry.addEventListener("click",()=>{
+      if(!musicAlive(session)||pilotAnimating||pilotLocked()||magicSoundBus)return;
+      if(session.ready&&session.controller){session.started=false;startEmbeddedPlayback();}
+    });
+  }
+  function fallback(){
+    if(!musicAlive(session))return;
+    const frame=document.createElement("iframe");frame.title=playlist[current].join(" – ");frame.allow="autoplay; encrypted-media; fullscreen; picture-in-picture";frame.allowFullscreen=true;frame.referrerPolicy="strict-origin-when-cross-origin";
+    frame.className=service==="spotify"?"spotify-frame":"youtube-frame";
+    frame.src=service==="spotify"?"https://open.spotify.com/embed/track/"+id+"?utm_source=generator":"https://www.youtube-nocookie.com/embed/"+id+"?autoplay="+(session.requested&&!pilotAnimating?1:0)+"&playsinline=1&rel=0";
+    host.replaceChildren(frame);
+    if(session.retry)session.retry.hidden=true;
+  }
+  musicApi(service).then(api=>{
+    if(!musicAlive(session))return;
+    if(!api){fallback();return;}
+    try{
+      const target=document.createElement("div");host.appendChild(target);
+      if(service==="spotify"){
+        api.createController(target,{width:"100%",height:82,uri:"spotify:track:"+id},controller=>{
+          if(!musicAlive(session)){try{controller.destroy();}catch(e){}return;}
+          session.controller=controller;
+          controller.addListener("ready",()=>{session.ready=true;if(session.requested)startEmbeddedPlayback();});
+          controller.addListener("playback_update",event=>musicStatus(session,event.data&&!event.data.isPaused&&!event.data.isBuffering));
+        });
+      }else{
+        session.controller=new api.Player(target,{width:"100%",height:"100%",videoId:id,host:"https://www.youtube-nocookie.com",playerVars:{autoplay:0,playsinline:1,rel:0,origin:location.origin},events:{
+          onReady:event=>{if(!musicAlive(session))return;session.controller=event.target;session.ready=true;if(session.requested)startEmbeddedPlayback();},
+          onStateChange:event=>musicStatus(session,event.data===1),
+          onAutoplayBlocked:()=>musicStatus(session,false),
+          onError:()=>{if(!musicAlive(session))return;session.failed=true;session.note.textContent="Dieses Video kann hier nicht abgespielt werden. Öffne unsere Melodie direkt in YouTube oder wähle Spotify.";if(session.retry)session.retry.hidden=true;}
+        }});
+      }
+    }catch(e){fallback();}
+  });
+  revealSong();
+}
+function updateMusicPreference() {
+  const pilot=true;
+  const service=pilot?(pilotChoosing?"":preferredMusic||"spotify"):preferredMusic;
+  $("pilotListening").hidden=!pilot;
+  $("pilotStage").classList.toggle("pilot-active",pilot);
+  $("embeddedMusic").classList.toggle("pilot-spotify-slot",pilot&&service==="spotify");
+  $("musicChoices").hidden=false;
+  document.querySelectorAll("#musicChoices button").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.service===service)));
+  
+  
+  $("musicPreference").textContent = pilot?(service?"":"Wähle deinen Musikdienst."):service ? "Bevorzugter Musikdienst: " + (service === "spotify" ? "Spotify" : "YouTube") : "Wähle deinen Musikdienst.";
+  $("forgetMusic").hidden = true;
+  $("forgetMusic").textContent=service?"Musikdienst ändern · "+(service==="spotify"?"Spotify":"YouTube"):"Musikdienst ändern";
+}
+function rememberMusic(service) {
+  preferredMusic = service;
+  try { localStorage.setItem("preferredMusic", service); } catch(e) {}
+  updateMusicPreference();
+}
+let current = 0;
+let preview = true;
+let opened = new Set();
+let revealed = new Set();
+
+const $ = id => document.getElementById(id);
+
+const pilotHints = [
+  [
+    "Manchmal reicht ein einziges Ja – doch in unserer heutigen Melodie reicht einmal offenbar nicht aus.",
+    "Ein englisches Eheversprechen wird im Titel dieses Songs aus dem Jahr 1975 gleich fünfmal wiederholt.",
+    "Die gesuchte Melodie stammt von Agnetha, Björn, Benny und Anni-Frid – besser bekannt als ABBA."
+  ],
+  [
+    "Wer sein Herz verschenkt, sollte keine Hälfte für sich behalten.",
+    "Diese gefühlvolle Klavierballade aus dem Jahr 2013 ist eine Liebeserklärung an die spätere Ehefrau des Sängers.",
+    "Der Sänger dieser Liebeserklärung trägt einen geradezu legendären Künstlernamen: John Legend."
+  ],
+  [
+    "Manche Augenblicke sind so schön, dass man an ihnen nichts mehr verbessern könnte.",
+    "Das Musikvideo dieser romantischen Ballade aus dem Jahr 2017 erzählt eine Liebesgeschichte inmitten verschneiter Berge.",
+    "Die gesuchte Melodie stammt von einem rothaarigen britischen Sänger, der besonders für seine gefühlvollen Songs und sein Gitarrenspiel bekannt ist: Ed Sheeran."
+  ],
+  [
+    "Wenn ich mir die perfekte Version von dir wünschen dürfte, würde ich mir einfach dich wünschen.",
+    "Im Musikvideo dieses Welthits aus dem Jahr 2010 entstehen romantische Bilder aus dem Magnetband einer Musikkassette.",
+    "Für diese Melodie müssen wir musikalisch zu einem anderen Planeten reisen – zu Bruno Mars."
+  ],
+  [
+    "Es gibt eine Art des Fallens, gegen die selbst der stärkste Wille machtlos ist.",
+    "Diese romantische Ballade wurde 1961 für einen Musikfilm geschrieben, der uns auf die wunderschönen Inseln von Hawaii entführt.",
+    "Ein König ohne Krone, aber mit legendärem Hüftschwung – der King of Rock ’n’ Roll: Elvis Presley."
+  ],
+  [
+    "Selbst wenn die ganze Welt ins Wanken gerät, gibt es einen Platz, an dem ich mich sicher fühle – an deiner Seite.",
+    "Diese unvergessliche Soul-Melodie aus dem Jahr 1961 wurde 25 Jahre später durch einen gleichnamigen Film erneut weltberühmt.",
+    "Hinter unserem heutigen Türchen verbirgt sich erneut ein musikalischer König – diesmal allerdings Ben E. King."
+  ],
+  [
+    "Zwei Herzen, ein gemeinsamer Rhythmus – und plötzlich bekommt selbst unser Herzklopfen einen tanzbaren Beat.",
+    "Für diese deutschsprachige Melodie reisen wir zurück ins Jahr 1995, in die bunte Welt von Happy Hardcore, Techno und Neonfarben.",
+    "Mitten im Dezember lassen wir musikalisch eine kleine Blume erblühen – Jasmin Wagner, besser bekannt als Blümchen."
+  ],
+  [
+    "Ob ich ins eiskalte Wasser springe oder Berge versetze – der Grund dafür bist immer du.",
+    "Diese Rockballade aus dem Jahr 1991 führt uns in den Sherwood Forest, zu einem berühmten Bogenschützen und seiner großen Liebe.",
+    "Die gesuchte Melodie stammt von einem kanadischen Rockstar mit unverwechselbarer rauchiger Stimme – Bryan Adams."
+  ],
+  [
+    "Du bist der Mensch, der selbst an den kältesten Tagen die Sonne in meinem Herzen scheinen lässt.",
+    "Dieser Soul-Klassiker wurde 1964 veröffentlicht und war der erste Nummer-eins-Hit seiner fünfköpfigen Gesangsgruppe in den amerikanischen Popcharts.",
+    "Unsere heutige Melodie stammt aus der legendären Motown-Ära und wird von The Temptations gesungen."
+  ],
+  [
+    "Manche Versprechen kennen kein Ablaufdatum – auch dann nicht, wenn das Leben neue Wege für uns bereithält.",
+    "Diese gefühlvolle Ballade wurde ursprünglich 1974 von Dolly Parton veröffentlicht und eroberte 1992 als Filmmusik erneut die Herzen der Menschen.",
+    "Eine der größten Stimmen der Musikgeschichte sang diese Liebeserklärung im Film Bodyguard: Whitney Houston."
+  ],
+  [
+    "Auch wenn wir irgendwann graue Haare haben, sollst du für mich noch immer die Königin der Tanzfläche sein.",
+    "Dieser Disco-Klassiker aus dem Jahr 1976 wurde sogar am Vorabend der Hochzeit des schwedischen Königspaares aufgeführt.",
+    "Vier schwedische Musiklegenden bringen uns heute zum Tanzen: Agnetha, Björn, Benny und Anni-Frid – ABBA."
+  ],
+  [
+    "Ganz gleich, wohin uns das Leben führt – es gibt einen Ort in mir, an dem du für immer zu Hause sein wirst.",
+    "Diese Ballade aus dem Jahr 1999 entstammt einem Disney-Film über einen Jungen, der im Dschungel aufwächst, und wurde mit einem Oscar ausgezeichnet.",
+    "Der gesuchte Sänger war einst Schlagzeuger und Frontmann der Band Genesis – Phil Collins."
+  ],
+  [
+    "Mit dir darf es im Leben ruhig mal drunter und drüber gehen – Hauptsache, wir steigen am Ende mit einem Lächeln aus.",
+    "Diesmal suchen wir keine romantische Ballade, sondern einen deutschsprachigen Stimmungssong, dessen Titel das Gegenteil von schlechter Stimmung verspricht.",
+    "Auch mitten in einer Großstadt kann man Engeln begegnen – unsere heutigen musikalischen Begleiter sind die GroßstadtEngel."
+  ],
+  [
+    "Wenn wir gemeinsam unterwegs sind, wünsche ich mir manchmal, dass das Leben keine Bremse hätte.",
+    "Dieser energiegeladene Rocksong stammt vom Album „Jazz“ aus dem Jahr 1978 und wurde 1979 als Single veröffentlicht.",
+    "Ein musikalischer Ausflug mit königlicher Begleitung und der unverwechselbaren Stimme von Freddie Mercury – Queen."
+  ],
+  [
+    "Manchmal genügt ein einziger Blick von dir, und für einen kleinen Augenblick vergesse ich sogar zu atmen.",
+    "Diese Ballade aus dem Jahr 1986 begleitet die Liebesgeschichte eines Kampfpiloten und wurde mit einem Oscar ausgezeichnet.",
+    "Für unsere heutige Melodie müssen wir musikalisch in die deutsche Hauptstadt reisen – zumindest dem Namen der amerikanischen Band nach: Berlin."
+  ],
+  [
+    "Meine Tür steht für dich immer offen – aber noch viel lieber öffne ich dir die Tür zu meiner kleinen Welt.",
+    "Unsere heutige Melodie ist ein deutschsprachiges Duett, das auf dem englischsprachigen Klassiker „Stumblin’ In“ von Chris Norman und Suzi Quatro basiert.",
+    "Zwei der bekanntesten Gesichter des deutschen Schlagers singen heute gemeinsam für uns: Helene Fischer und Florian Silbereisen."
+  ],
+  [
+    "Wenn ich all die schönen Geschenke aufzählen müsste, die mir das Leben gemacht hat, würde eines ganz oben auf meiner Liste stehen – du.",
+    "Diese deutschsprachige Liebesballade aus dem Jahr 2006 stammt vom Album „Laut gedacht“ und erreichte Platz eins der deutschen Singlecharts.",
+    "Für unsere heutige Melodie schauen wir hinauf zum nächtlichen Himmel – zu einem silbernen Mond. Gesungen wird sie von Stefanie Kloß und ihrer Band Silbermond."
+  ],
+  [
+    "Wenn unser gemeinsames Leben einen Soundtrack hätte, würde jede Melodie darin ihre ganz eigene Geschichte erzählen.",
+    "Dieser deutschsprachige Song aus dem Jahr 2013 erzählt die Lebensgeschichte seines Sängers mithilfe zahlreicher Anspielungen auf bekannte Musiktitel.",
+    "Der gesuchte Sänger war gemeinsam mit Annette Humpe Teil des erfolgreichen Duos Ich + Ich – Adel Tawil."
+  ],
+  [
+    "Wenn die Sonne untergeht und die Welt langsam zur Ruhe kommt, gibt es ein Gefühl, für das wir keine Worte brauchen.",
+    "Diese romantische Ballade aus dem Jahr 1994 entführt uns in die afrikanische Savanne und wurde als Filmsong mit einem Oscar ausgezeichnet.",
+    "Ein britischer Musiker mit extravaganten Brillen, legendären Bühnenoutfits und einer großen Liebe zum Klavier – Sir Elton John."
+  ],
+  [
+    "Wenn ich irgendwann auf unser gemeinsames Leben zurückblicke, möchte ich sagen können: Mit dir hatte ich die schönste Zeit meines Lebens.",
+    "Dieses Duett aus dem Jahr 1987 begleitet eine der berühmtesten Tanzszenen der Filmgeschichte – einschließlich einer legendären Hebefigur.",
+    "Zwei amerikanische Stimmen vereinen sich in unserer heutigen Melodie: Bill Medley, bekannt durch die Righteous Brothers, und Jennifer Warnes."
+  ],
+  [
+    "Wenn wir alles Materielle aus unserem Leben streichen würden, bliebe immer noch das Wichtigste übrig – das, was uns miteinander verbindet.",
+    "Diese musikalische Friedens- und Liebesbotschaft wurde 1967 im Rahmen einer internationalen Live-Fernsehübertragung einem weltweiten Publikum präsentiert.",
+    "Vier legendäre Musiker aus Liverpool verbreiteten diese Botschaft: John, Paul, George und Ringo – The Beatles."
+  ],
+  [
+    "Selbst wenn ich jeden Winkel dieser Erde entdecken könnte, gäbe es für mich nur einen Ort, an den mein Herz immer wieder zurückkehren würde.",
+    "Dieser deutschsprachige Popsong wurde 2019 als Single aus dem Album „Liebe“ veröffentlicht. In seinem Titel versteckt sich eine dreistellige Zahl.",
+    "Schwarze Brille, Baseballcap und eine unverwechselbare Stimme – unsere heutige musikalische Weltreise begleitet Mark Forster."
+  ],
+  [
+    "Was auch immer das Leben für uns bereithält – ich wünsche mir, dass unsere Herzen niemals aufhören, im selben Takt zu schlagen.",
+    "Diese weltberühmte Ballade aus dem Jahr 1997 erzählt von einer Liebe, die selbst den Untergang eines legendären Ozeanriesen überdauert. Sie wurde mit einem Oscar ausgezeichnet.",
+    "Eine außergewöhnliche Stimme aus Kanada begleitet uns auf unserer heutigen musikalischen Reise – Céline Dion."
+  ],
+  [
+    "Wenn ich dir heute nur eine einzige Sache mit auf den Weg geben dürfte, dann wäre es die Gewissheit, dass du genauso wunderbar bist, wie du bist.",
+    "Unsere letzte Melodie ist ein deutschsprachiger Popsong, dessen Titel aus nur drei kleinen Worten besteht, die wir unseren Lieblingsmenschen viel öfter sagen sollten.",
+    "Zum Abschluss unserer musikalischen Reise begleitet uns ein deutscher Sänger, dessen Künstlername aus fünf Buchstaben besteht: ENKAY."
+  ]
+];
+const pilotSolved = {preview:new Set(),christmas:new Set()};
+const pilotKey=(mode,i)=>"advent-riddle-2026-"+mode+"-"+String(i+1).padStart(2,"0");
+for(const mode of Object.keys(pilotSolved)){
+  for(let i=0;i<24;i++){
+    try {if(localStorage.getItem(pilotKey(mode,i))==="1")pilotSolved[mode].add(i);}catch(e){}
+  }
+}
+const pilotMode=()=>preview?"preview":"christmas";
+const pilotLocked=()=>!pilotSolved[pilotMode()].has(current)||pilotAnimating;
+let pilotHintCount=0, pilotAnimating=false, pilotTimers=[], pilotChoosing=false;
+let pilotExpansion=null, pilotNavigationMotion=null;
+function cancelPilotAnimation(){pilotTimers.forEach(clearTimeout);pilotTimers=[];pilotAnimating=false;if(pilotExpansion){pilotExpansion.cancel();pilotExpansion=null;}if(pilotNavigationMotion){pilotNavigationMotion.cancel();pilotNavigationMotion=null;}document.body.classList.remove("pilot-snow-paused");$("overlay").classList.remove("pilot-mobile-stable");$("riddlePilot").classList.remove("mobile-celebrating");$("pilotMusic").classList.remove("mobile-arriving");$("pilotStage").classList.remove("pilot-expanding","pilot-height-expanding");$("overlay").classList.remove("pilot-desktop-stable");$("riddlePilot").classList.remove("departing","celebrating");$("pilotMusic").classList.remove("pilot-arriving","pilot-preparing");}
+function pilotLater(fn,ms){pilotTimers.push(setTimeout(fn,ms));}
+function renderPilot(){
+  const active=true, solved=!pilotLocked();
+  $("riddlePilot").hidden=!active;
+  $("riddlePilot").classList.toggle("solved",solved);
+  $("pilotQuestion").hidden=solved;
+  $("pilotMusic").hidden=active&&!solved;
+  $("pilotHints").hidden=solved;
+  $("pilotHint").hidden=solved||pilotHintCount>=3;
+  $("pilotReveal").hidden=solved;
+  $("pilotAnswer").hidden=!solved;
+  $("pilotHint").textContent=["Ein kleiner Hinweis","Noch ein Hinweis","Ein letzter Hinweis"][pilotHintCount]||"";
+  $("pilotAnswer").innerHTML=solved?'<div class="pilot-ornament" aria-hidden="true">✧ ── ♡ ── ✧</div><svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="pilotGold" x1=".15" y1="0" x2=".85" y2="1"><stop stop-color="#fff8d8"/><stop offset=".23" stop-color="#f9da8d"/><stop offset=".5" stop-color="#d99c36"/><stop offset=".72" stop-color="#f5cb6b"/><stop offset="1" stop-color="#80501c"/></linearGradient></defs><path d="M20 35C15 30 3 23 3 13C3 3 15 2 20 11C25 2 37 3 37 13C37 23 25 30 20 35Z" fill="#704b20" transform="translate(0 1.3)"/><path d="M20 35C15 30 3 23 3 13C3 3 15 2 20 11C25 2 37 3 37 13C37 23 25 30 20 35Z" fill="url(#pilotGold)" stroke="#ffe7a0" stroke-width=".55"/><path d="M6 13Q7 5 15 8" stroke="#fff9dc" stroke-width="1.5" stroke-linecap="round" fill="none" opacity=".8"/></svg><div class="pilot-details"><p class="pilot-caption">Unsere heutige Melodie</p><p class="pilot-song"></p><p class="pilot-artist"></p></div><p class="pilot-reaction">Na, hast du es erraten? ♡</p>':"";
+  if(solved){
+    const answer=$("pilotAnswer");
+    answer.classList.toggle("pilot-finale",current===23);
+    answer.querySelector(".pilot-song").textContent=playlist[current][1];
+    answer.querySelector(".pilot-artist").textContent=playlist[current][0];
+    if(current===23){
+      answer.querySelector(".pilot-caption").textContent="Unsere letzte Melodie";
+      answer.querySelector(".pilot-reaction").textContent="Frohe Weihnachten, mein Herz.";
+    }
+  }
+}
+$("pilotHint").addEventListener("click",()=>{
+  if(!imageReady||!pilotLocked()||pilotHintCount>=3)return;
+  const p=document.createElement("p");
+  p.textContent="Hinweis "+(pilotHintCount+1)+": "+pilotHints[current][pilotHintCount++];
+  $("pilotHints").appendChild(p);
+  $("pilotHint").hidden=pilotHintCount>=3;
+  $("pilotHint").textContent=["Ein kleiner Hinweis","Noch ein Hinweis","Ein letzter Hinweis"][pilotHintCount]||"";
+});
+$("pilotReveal").addEventListener("click",()=>{
+  if(!imageReady||!pilotLocked()||pilotAnimating)return;
+  warmMobileMusic();
+  const mode=pilotMode();pilotSolved[mode].add(current);
+  try {localStorage.setItem(pilotKey(mode,current),"1");}catch(e){}
+  let desktopSpotifyPrepared=false;
+  const finish=()=>{document.body.classList.remove("pilot-snow-paused");pilotAnimating=false;$("pilotMusic").hidden=false;$("pilotMusic").classList.remove("pilot-preparing");$("nextDoor").disabled=current!==23&&!available(current+2);if(desktopSpotifyPrepared){revealSong();startEmbeddedPlayback();}else{showEmbeddedMusic();}};
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){renderPilot();finish();return;}
+  const overlay=$("overlay");
+  if(document.activeElement instanceof HTMLElement)document.activeElement.blur();
+  pilotAnimating=true;
+  document.body.classList.add("pilot-snow-paused");
+  $("riddlePilot").classList.add("departing");
+  pilotLater(()=>{
+    const stage=$("pilotStage");
+    const first=stage.getBoundingClientRect();
+    overlay.classList.add("pilot-desktop-stable");
+    stage.classList.add("pilot-expanding","pilot-height-expanding");
+    $("riddlePilot").classList.remove("departing");
+    $("riddlePilot").classList.add("celebrating");
+    pilotAnimating=false;renderPilot();pilotAnimating=true;
+    $("pilotMusic").classList.add("pilot-preparing");
+    $("pilotMusic").hidden=false;
+    // Mount Spotify once, while hidden, before measuring the final layout.
+    if(!pilotChoosing&&((preferredMusic||"spotify")==="spotify"||appleMobile)&&musicTracks[current+1]?.[preferredMusic||"spotify"]){
+      showEmbeddedMusic(true);
+      desktopSpotifyPrepared=!!musicSession;
+    }
+    const last=stage.getBoundingClientRect();
+    if(!window.matchMedia("(max-width: 600px) and (orientation: portrait)").matches&&typeof stage.animate==="function"&&last.height>0){
+      const timing={duration:900,easing:"cubic-bezier(.22,.61,.36,1)",fill:"both"};
+      pilotExpansion=stage.animate([{height:first.height+"px"},{height:last.height+"px"}],timing);
+      pilotExpansion.onfinish=()=>{const portrait=window.matchMedia("(max-width: 600px) and (orientation: portrait)").matches;const before=portrait?stage.getBoundingClientRect().top:0;if(pilotExpansion){pilotExpansion.cancel();pilotExpansion=null;}stage.classList.remove("pilot-expanding","pilot-height-expanding");if(portrait){const delta=stage.getBoundingClientRect().top-before;if(Math.abs(delta)>1){if(document.body.classList.contains("native-door-scroll"))window.scrollBy(0,delta);else overlay.scrollTop+=delta;}}};
+    }else stage.classList.remove("pilot-expanding","pilot-height-expanding");
+  },400);
+  pilotLater(()=>{
+    for(let k=0;k<(current===23?42:24);k++){
+      const spark=document.createElement("span");spark.className="spark";spark.setAttribute("aria-hidden","true");spark.textContent=k%3?"·":"✦";
+      const angle=k*2.399,distance=55+k%9*11;
+      spark.style.setProperty("--dx",Math.cos(angle)*distance+"px");
+      spark.style.setProperty("--dy",Math.sin(angle)*distance+"px");
+      spark.style.top="70px";spark.style.animationDelay=(k%6*.035)+"s";
+      $("pilotAnswer").appendChild(spark);
+      spark.addEventListener("animationend",()=>spark.remove(),{once:true});
+    }
+    if(current===23){
+      const rain=document.createElement("div");rain.className="finale-rain";rain.setAttribute("aria-hidden","true");
+      for(let k=0;k<24;k++){const star=document.createElement("span");star.textContent="✦";star.style.left=(k*37%100)+"%";star.style.animationDelay=(k*.08)+"s";rain.appendChild(star);}
+      $("pilotAnswer").appendChild(rain);
+      pilotLater(()=>rain.remove(),6000);
+    }
+  },1450);
+  pilotLater(()=>{$("pilotMusic").classList.add("pilot-arriving");finish();},2000);
+});
+
+function available(day) {
+  if (preview) return true;
+  const now = new Date();
+  return now.getMonth() === 11 &&
+         now.getDate() >= day;
+}
+
+function renderCalendar() {
+  syncEpilogueEntry();
+  $("calendar").innerHTML = "";
+  scenes.forEach((scene,i) => {
+    const day = i+1;
+    const btn = document.createElement("button");
+    btn.className = "door" +
+      (opened.has(i) ? " opened" : "") +
+      (!available(day) ? " locked" : "");
+    btn.disabled = !available(day);
+    btn.style.setProperty("--door-index",i);
+    btn.setAttribute("aria-label","Türchen "+day);
+    btn.innerHTML =
+      '<span class="number">'+day+'</span>' +
+      '<span class="symbol">'+
+      (opened.has(i) ? "❤️" : "✦")+
+      '</span>';
+    btn.onclick = () => openDoor(i);
+    $("calendar").appendChild(btn);
+  });
+}
+
+// 06.2.0.40 – original fairytale opening sound, no external recordings.
+let magicAudioContext, magicSoundBus;
+let magicSoundEnabled=true;
+try{magicSoundEnabled=localStorage.getItem("magicSound")!=="off";}catch(e){}
+function stopMagicSound(){
+  if(!magicSoundBus)return;
+  const bus=magicSoundBus;magicSoundBus=null;
+  try{const t=magicAudioContext.currentTime;bus.gain.cancelScheduledValues(t);bus.gain.setTargetAtTime(0,t,.025);setTimeout(()=>bus.disconnect(),150);}catch(e){}
+}
+function playMagicSound(){
+  stopMagicSound();
+  if(!magicSoundEnabled)return;
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    const c=magicAudioContext||(magicAudioContext=new AC());
+    const bus=c.createGain();magicSoundBus=bus;bus.gain.value=.24;bus.connect(c.destination);
+    const start=()=>{
+      if(magicSoundBus!==bus||!magicSoundEnabled)return;
+      const t=c.currentTime+.015;
+      const tone=(hz,at,len,amp,type="sine",attack=.015)=>{
+        const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=hz;
+        const a=t+at,b=Math.min(t+2.95,a+len);
+        g.gain.setValueAtTime(.0001,a);g.gain.exponentialRampToValueAtTime(amp,a+attack);g.gain.exponentialRampToValueAtTime(.0001,b);
+        o.connect(g);g.connect(bus);o.start(a);o.stop(b+.01);
+      };
+      const noise=c.createBuffer(1,Math.floor(c.sampleRate*2.7),c.sampleRate),data=noise.getChannelData(0);
+      for(let j=0;j<data.length;j++)data[j]=Math.random()*2-1;
+      const n=c.createBufferSource(),f=c.createBiquadFilter(),ng=c.createGain();n.buffer=noise;f.type="bandpass";f.Q.value=.55;
+      f.frequency.setValueAtTime(450,t);f.frequency.exponentialRampToValueAtTime(3100,t+1.35);f.frequency.exponentialRampToValueAtTime(850,t+2.65);
+      ng.gain.setValueAtTime(.0001,t);ng.gain.linearRampToValueAtTime(.13,t+.65);ng.gain.linearRampToValueAtTime(.07,t+1.55);ng.gain.exponentialRampToValueAtTime(.0001,t+2.7);
+      n.connect(f);f.connect(ng);ng.connect(bus);n.start(t);
+      [196,293.66,392,493.88].forEach((hz,j)=>{tone(hz,.25+j*.09,2.4-j*.09,.065,"sine",.65);tone(hz*1.003,.25+j*.09,2.4-j*.09,.025,"triangle",.65);});
+      [392,493.88,587.33,659.25,783.99,987.77,1174.66].forEach((hz,j)=>{const a=.48+j*.17;tone(hz,a,.85,.13,"sine");tone(hz*2.01,a,.46,.035);tone(hz,a+.12,.7,.025);});
+      [523.25,659.25,783.99,987.77].forEach((hz,j)=>{tone(hz,1.92+j*.045,.95-j*.045,.10,"sine",.06);tone(hz*2,1.92+j*.045,.65,.025);});
+      setTimeout(()=>{if(magicSoundBus===bus)magicSoundBus=null;try{bus.disconnect();}catch(e){}},3100);
+    };
+    if(c.state==="running")start();else {
+      const resumeTimeout=setTimeout(()=>{if(magicSoundBus===bus)stopMagicSound();},600);
+      c.resume().then(()=>{clearTimeout(resumeTimeout);start();}).catch(()=>{clearTimeout(resumeTimeout);if(magicSoundBus===bus)stopMagicSound();});
+    }
+  }catch(e){stopMagicSound();}
+}
+const magicToggle=document.createElement("button");
+magicToggle.type="button";magicToggle.style.cssText="position:absolute;top:10px;left:10px;min-width:38px;height:38px;padding:0 9px;background:#f1d39a;color:#263b3a;border-radius:9px;z-index:45";
+function renderMagicToggle(){magicToggle.textContent=magicSoundEnabled?"♫":"♪̸";magicToggle.setAttribute("aria-label",magicSoundEnabled?"Magie-Sound ausschalten":"Magie-Sound einschalten");magicToggle.setAttribute("aria-pressed",String(magicSoundEnabled));magicToggle.title=magicToggle.getAttribute("aria-label");}
+magicToggle.addEventListener("click",()=>{magicSoundEnabled=!magicSoundEnabled;try{localStorage.setItem("magicSound",magicSoundEnabled?"on":"off");}catch(e){}if(!magicSoundEnabled)stopMagicSound();renderMagicToggle();});
+document.querySelector(".panel").appendChild(magicToggle);renderMagicToggle();
+
+let nativeDoorSavedY=null;
+const nativeDoorPortrait=window.matchMedia("(orientation: portrait)");
+function syncNativeDoorScroll(){
+ const overlay=$("overlay");
+ const active=overlay.classList.contains("visible");
+ const native=active&&appleMobile&&nativeDoorPortrait.matches;
+ const was=document.body.classList.contains("native-door-scroll");
+ if(native&&!was){
+  const y=overlay.scrollTop;
+  document.body.classList.add("native-door-scroll");
+  document.body.style.overflow="";
+  window.scrollTo(0,y);
+ }else if(!native&&was){
+  const y=window.scrollY;
+  document.body.classList.remove("native-door-scroll");
+  if(active){document.body.style.overflow="hidden";overlay.scrollTop=y;}
+ }
+}
+nativeDoorPortrait.addEventListener("change",syncNativeDoorScroll);
+function openDoor(i, preserveLandscapePosition=false) {
+  if (!available(i+1)) return;
+  // 06.2.0.75 – retain the scene position in the existing landscape scroll container.
+  const sceneTop=preserveLandscapePosition&&$("overlay").classList.contains("visible")?$("scene").getBoundingClientRect().top:null;
+  if(!$("overlay").classList.contains("visible"))nativeDoorSavedY=window.scrollY;
+  cancelPilotAnimation();stopEmbeddedMusic(); imageReady=false;
+  current = i;
+  warmMobileMusic();
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const animateOpening=!reduced;
+  stopMagicSound();if(animateOpening)playMagicSound();
+  document.querySelector(".panel").classList.toggle("opening-skipped",!animateOpening);
+  pilotChoosing=false;
+  pilotHintCount=0;$("pilotHints").replaceChildren();
+  const riddle=$("riddlePilot");
+  riddle.classList.remove("riddle-opening","riddle-entering");
+  riddle.classList.toggle("riddle-opening",pilotLocked());
+  riddle.inert=pilotLocked();
+  const stage=$("pilotStage"), savedOpening=!pilotLocked()&&animateOpening;
+  stage.classList.remove("saved-opening","saved-entering");
+  stage.classList.toggle("saved-opening",savedOpening);
+  stage.inert=savedOpening;
+  $("embeddedMusic").classList.toggle("saved-youtube-slot",(preferredMusic||"spotify")==="youtube"&&!!musicTracks[i+1]?.youtube);
+  renderPilot();
+  $("prevDoor").disabled = i===0 || !available(i);
+  $("nextDoor").disabled = pilotLocked() || (i!==23 && !available(i+2));
+  $("nextDoor").textContent = i===23 ? "Zum musikalischen Finale ✨" : "Weiter →";
+  opened.add(i);
+  renderCalendar();
+
+  $("doorTitle").textContent = i===23 ? "Unser Weihnachtsfinale · 24" : "Türchen "+(i+1);
+  $("message").textContent = scenes[i][1].replace(/❤️/g,"").trim();
+  if(i===23){
+    const letter=$("message");
+    const paragraphs=letter.textContent.split("\n\n");
+    letter.replaceChildren(...paragraphs.map(text=>{
+      const span=document.createElement("span");
+      span.className="letter-paragraph";
+      span.textContent=text;
+      return span;
+    }));
+  }
+  if(i===23) $("message").insertAdjacentHTML("beforeend","<svg class=\"message-heart\" viewBox=\"0 0 40 40\" aria-label=\"Herz\"><defs><linearGradient id=\"heartGold\" x2=\"0.8\" y2=\"1\"><stop stop-color=\"#fff4c0\"/><stop offset=\".45\" stop-color=\"#e8b44e\"/><stop offset=\"1\" stop-color=\"#98601f\"/></linearGradient></defs><path d=\"M20 35C15 30 3 23 3 13C3 3 15 2 20 11C25 2 37 3 37 13C37 23 25 30 20 35Z\" fill=\"url(#heartGold)\" stroke=\"#ffe7a0\"/><path d=\"M7 13Q8 6 15 8\" fill=\"none\" stroke=\"#fff8dc\" stroke-width=\"2\" stroke-linecap=\"round\"/></svg>");
+
+  const scene = $("scene");
+  scene.innerHTML = "";
+  scene.classList.toggle("curtain-open",!animateOpening);
+
+  // Die endgültigen AVIF-Bilder sind nach Türchennummer benannt.
+  // Bildname: Bilder/01.avif bis Bilder/24.avif
+  
+ // Türchen 14 und 15 tauschen ihre bisherigen Bilddateien.
+ const imageDay = i + 1;
+ const filename = "Bilder/" + String(imageDay).padStart(2, "0") + ".avif";
+
+  const img = document.createElement("img");
+  img.alt = "Sissi und George – Türchen "+(i+1);
+  // 06.2.0.76 – reserve the verified intrinsic AVIF dimensions before loading.
+  img.width = 1536;
+  img.height = 1024;
+  img.style.width = "auto";
+  img.style.height = "auto";
+  img.src = filename;
+
+  img.onerror = () => {
+    scene.innerHTML =
+      '<div class="placeholder">'+scenes[i][0]+'</div>'+
+      '<p>Unser Sissi-und-George-Bild folgt ❤️</p>';
+  };
+  scene.appendChild(img);
+  const cover = document.createElement("div");
+  cover.className = "door-cover";
+  cover.setAttribute("aria-hidden","true");
+  const face = document.createElement("span");
+  face.className = "door-face";
+  face.textContent = (i+1) + " ✦";
+  const left = document.createElement("span");
+  left.className = "curtain left";
+  const right = document.createElement("span");
+  right.className = "curtain right";
+  cover.append(left, right, face);
+  if(animateOpening){
+    scene.appendChild(cover);
+    const finishCurtain=()=>{if(!cover.isConnected)return;cover.remove();if(img.isConnected)scene.classList.add("curtain-open");};
+    right.addEventListener("animationend",finishCurtain,{once:true});
+    setTimeout(finishCurtain,1150);
+  }else{img.classList.add("pop-ready");}
+  for(const position of ["top","bottom"]){
+    const ornament=document.createElement("div");
+    ornament.className="stage-ornament "+position;
+    ornament.setAttribute("aria-hidden","true");
+    const id="ornament-"+position;
+    const defs='<defs><radialGradient id="'+id+'-gold" cx="30%" cy="25%"><stop stop-color="#fff6cc"/><stop offset=".35" stop-color="#e9c57a"/><stop offset=".75" stop-color="#ad7730"/><stop offset="1" stop-color="#694019"/></radialGradient><linearGradient id="'+id+'-red" x2="0.8" y2="1"><stop stop-color="#e05b65"/><stop offset=".45" stop-color="#a51f39"/><stop offset="1" stop-color="#4c0c20"/></linearGradient></defs>';
+    let branches="";
+    for(let k=0;k<24;k++){
+      const x=19+k*15.7,y=27+Math.abs(k-11.5)*.55;
+      const angle=(k<12?-1:1)*(12+(k%4)*5);
+      branches+='<g transform="translate('+x+' '+y+') rotate('+angle+')"><path d="M-17 0 Q0 -5 18 0" stroke="#72513a" stroke-width="1.4" fill="none"/>';
+      for(let j=0;j<13;j++){
+        const t=-16+j*2.5, len=5+Math.sin(j/12*Math.PI)*9;
+        branches+='<path d="M'+t+' -1 l'+(-5-j%3)+' '+(-len)+' M'+t+' 0 l'+(-4-j%3)+' '+(len*.78)+'" stroke="'+["#193d2d","#32634a","#719879","#28523c"][ (j+k)%4]+'" stroke-width="1.6" stroke-linecap="round" fill="none"/>';
+      }
+      branches+='</g>';
+    }
+    const baubles=[48,96,143,257,304,352].map((x,k)=>{const y=30+k%2*5, radius=4+k%3;return '<path d="M'+x+' '+(y-radius-5)+' v5" stroke="#dfb979"/><circle cx="'+x+'" cy="'+y+'" r="'+radius+'" fill="url(#'+id+'-gold)"/><circle cx="'+(x-1.5)+'" cy="'+(y-2)+'" r="1" fill="#fff9dc"/>';}).join("");
+    const lights=Array.from({length:19},(_,k)=>{const x=22+k*19.7,y=20+(k%3)*5;return '<circle cx="'+x+'" cy="'+y+'" r="4" fill="#ffd77b" opacity=".15"/><circle cx="'+x+'" cy="'+y+'" r="1.6" fill="#fff4c8"/>';}).join("");
+    const center=position==="top"?'<g fill="url(#'+id+'-red)" stroke="#d49b70" stroke-width=".7"><path d="M200 23 C180 3 161 6 165 21 C168 34 184 30 200 23 C216 3 239 6 235 21 C232 34 216 30 200 23"/><path d="M196 24 Q188 36 176 46 L189 42 L194 49 L203 26 M204 24 Q212 36 224 46 L211 42 L206 49 L197 26"/><ellipse cx="200" cy="23" rx="6" ry="5"/></g>':'<path d="M200 13 L204 22 L214 23 L207 30 L209 40 L200 35 L191 40 L193 30 L186 23 L196 22 Z" fill="url(#'+id+'-gold)" stroke="#ffe2a0"/>';
+    ornament.innerHTML='<svg viewBox="0 0 400 52" xmlns="http://www.w3.org/2000/svg">'+defs+branches+baubles+lights+center+'</svg>';
+    scene.appendChild(ornament);
+  }
+  document.querySelector(".panel").classList.toggle("finale", i===23);
+  if (animateOpening) {
+    const frame=document.createElement("div");frame.className="living-frame";frame.setAttribute("aria-hidden","true");
+    
+    const mobileMist=window.matchMedia("(max-width:768px), (pointer:coarse) and (max-width:1024px)").matches;
+    const puffCount=mobileMist?13:24;
+    const mistRotor=document.createElement("div");mistRotor.className="mist-rotor";frame.appendChild(mistRotor);
+    for(let k=0;k<puffCount;k++){
+      const puff=document.createElement("span");puff.className="mist-puff";
+      const angle=k*2.399, radius=2+(k%4)*3;
+      puff.style.setProperty("--x",(50+Math.cos(angle)*radius)+"%");
+      puff.style.setProperty("--y",(50+Math.sin(angle)*radius*.75)+"%");
+      puff.style.setProperty("--mx",Math.cos(angle)*190+"px");
+      puff.style.setProperty("--my",Math.sin(angle)*150+"px");
+      puff.style.setProperty("--angle",(-28+(k%7)*9)+"deg");
+      puff.style.setProperty("--delay",(.25+(k%4)*.045)+"s");
+      mistRotor.appendChild(puff);
+    }
+    const glints=mobileMist?240:480;
+    for(let k=0;k<glints;k++){
+      const glint=document.createElement("span");glint.className="mist-glint";if(k%7===0){glint.classList.add("mist-star");glint.textContent=k%14===0?"✧":"✦";}
+      // 06.2.0.39: organic particle-only fairy dust waves.
+      const strands=10,strand=k%strands,t=(Math.floor(k/strands)+.5)/Math.ceil(glints/strands),side=strand%2?1:-1;
+      const angle=strand*Math.PI/5, u=Math.pow(t,1.35);
+      const along=5+35*u, wave=side*(7+strand%3*2)*Math.sin(u*Math.PI*1.65);
+      const scatter=(.65+2.4*Math.sin(Math.PI*u))*Math.sin(k*17.17);
+      const x=along*Math.cos(angle)-(wave+scatter)*Math.sin(angle);
+      const y=along*Math.sin(angle)+(wave+scatter)*Math.cos(angle);
+      glint.style.setProperty("--x",(50+x)+"%");
+      glint.style.setProperty("--y",(50+y*.85)+"%");
+      const reach=.45+(strand%4)*.08;
+      glint.style.setProperty("--mx",Math.cos(angle)*155*reach+"px");
+      glint.style.setProperty("--my",Math.sin(angle)*115*reach+"px");
+      glint.style.setProperty("--bend",side*(18+strand%3*9)+"px");
+      glint.style.setProperty("--size",(.48+(k*7%11)*.105)+"px");
+      glint.style.setProperty("--delay",(.025+u*.55+strand*.045)+"s");
+      glint.style.setProperty("--dust-duration",(1.12+(strand%4)*.08)+"s");
+      glint.style.setProperty("--dust-brightness",(.65+(k*13%11)*.055).toFixed(2));
+      frame.appendChild(glint);
+    }
+    scene.appendChild(frame);
+    const positionMist=()=>{if(!frame.isConnected||!img.offsetWidth||!img.offsetHeight)return;frame.style.inset="auto";frame.style.left=img.offsetLeft+"px";frame.style.top=img.offsetTop+"px";frame.style.width=img.offsetWidth+"px";frame.style.height=img.offsetHeight+"px";frame.classList.add("mist-positioned");};
+    requestAnimationFrame(positionMist);
+    img.addEventListener("load",positionMist,{once:true});
+    frame.addEventListener("animationend",e=>{if(e.target===frame&&e.animationName==="mist-envelope")frame.remove();});
+    if(i===23){const rain=document.createElement("div");rain.className="finale-rain";rain.setAttribute("aria-hidden","true");for(let k=0;k<24;k++){const star=document.createElement("span");star.textContent=k%3?"·":"✦";star.style.left=(k*37%100)+"%";star.style.animationDelay=(2.5+k*.13)+"s";rain.appendChild(star);}scene.appendChild(rain);}
+    for(let k=0;k<(mobileMist?(i===23?36:24):(i===23?60:42));k++){
+      const spark=document.createElement("span");
+      spark.className="spark"; spark.setAttribute("aria-hidden","true");
+      spark.textContent=k%2===0?"✦":"✧";
+      const angle=k*2.399, distance=.65+(k%9)*.075;
+      const spreadX=Math.max(scene.clientWidth,window.innerWidth*.65),spreadY=Math.max(scene.clientHeight,window.innerHeight*.42);
+      spark.style.setProperty("--dx",Math.cos(angle)*distance*spreadX+"px");
+      spark.style.setProperty("--dy",Math.sin(angle)*distance*spreadY+"px");
+      spark.style.animationDelay=(.20+(k%24)*.045)+"s";
+      spark.style.animationDuration=(2.20-(k%24)*.045)+"s";
+      spark.style.fontSize=(7+k%5*2)+"px";
+      scene.appendChild(spark);
+      spark.addEventListener("animationend",()=>spark.remove(),{once:true});
+    }
+    img.addEventListener("animationend",()=>img.classList.add("pop-ready"),{once:true});
+  }
+  if(!reduced){
+    img.addEventListener("pointermove",e=>{
+      if(e.pointerType!=="mouse" || !img.classList.contains("pop-ready"))return;
+      const q=img.getBoundingClientRect();
+      img.style.setProperty("--ry",((e.clientX-q.left)/q.width-.5)*12+"deg");
+      img.style.setProperty("--rx",(.5-(e.clientY-q.top)/q.height)*12+"deg");
+    });
+    img.addEventListener("pointerleave",()=>{img.style.setProperty("--rx","0deg");img.style.setProperty("--ry","0deg");});
+  }
+  const message=$("message");
+  message.style.animation="none"; if(animateOpening){void message.offsetWidth;message.style.animation="";}
+  
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) cover.remove();
+
+  const query = encodeURIComponent(
+    playlist[i][0]+" "+playlist[i][1]
+  );
+
+  $("spotify").href =
+    "https://open.spotify.com/search/"+query;
+
+  $("youtube").href =
+    "https://www.youtube.com/results?search_query="+query;
+
+  const direct=musicTracks[i+1];
+  if(direct?.spotify)$("spotify").href="https://open.spotify.com/track/"+direct.spotify;
+  if(direct?.youtube)$("youtube").href="https://www.youtube.com/watch?v="+direct.youtube;
+  $("reveal").classList.toggle(
+    "visible",revealed.has(i)
+  );
+
+  $("reveal").textContent =
+    "🎶 "+playlist[i][0]+" – "+playlist[i][1];
+
+  const openingOverlay=$("overlay");
+  openingOverlay.classList.add("visible","door-opening");
+  $("doorTitle").focus({preventScroll:true});
+  syncNativeDoorScroll();
+  if(sceneTop===null){
+    openingOverlay.scrollTop=0;
+    if(document.body.classList.contains("native-door-scroll"))window.scrollTo(0,0);
+  }else{
+    openingOverlay.scrollTop=Math.max(0,openingOverlay.scrollTop+$("scene").getBoundingClientRect().top-sceneTop);
+  }
+  pilotLater(()=>openingOverlay.classList.remove("door-opening"),animateOpening?3000:0);
+  const ready=()=>{
+    if(current!==i || !img.isConnected || !$("overlay").classList.contains("visible"))return;
+    imageReady=true;renderPilot();
+    riddle.classList.remove("riddle-opening");
+    if(pilotLocked()&&animateOpening){
+      riddle.classList.add("riddle-entering");
+      pilotLater(()=>{riddle.classList.remove("riddle-entering");riddle.inert=false;},600);
+    }else{riddle.inert=false;}
+    showEmbeddedMusic();
+    if(savedOpening){
+      stage.classList.remove("saved-opening");
+      stage.classList.add("saved-entering");
+      pilotLater(()=>{stage.classList.remove("saved-entering");stage.inert=false;},600);
+    }
+  };
+  musicTimer=setTimeout(ready,animateOpening?2400:0);
+  document.body.style.overflow = document.body.classList.contains("native-door-scroll")?"":"hidden";
+  updateMusicPreference();
+}
+
+function revealSong() {
+  if(pilotLocked())return;
+  revealed.add(current);
+  $("reveal").classList.add("visible");
+}
+
+document.querySelectorAll("#musicChoices button").forEach(button=>button.addEventListener("click",()=>{if(!imageReady||pilotLocked()||pilotAnimating)return;if(!pilotChoosing&&(preferredMusic||"spotify")===button.dataset.service&&musicSession)return;pilotChoosing=false;rememberMusic(button.dataset.service);if(imageReady)showEmbeddedMusic();}));
+["spotify","youtube"].forEach(service => {
+  $(service).addEventListener("click", () => { stopMagicSound(); revealSong(); });
+});
+$("forgetMusic").addEventListener("click", () => {
+  stopEmbeddedMusic();
+  pilotChoosing=true;
+  preferredMusic = "";
+  try { localStorage.removeItem("preferredMusic"); } catch(e) {}
+  updateMusicPreference();
+});
+
+function closeDoor() {
+  stopMagicSound();
+  cancelPilotAnimation();stopEmbeddedMusic();imageReady=false;
+  $("riddlePilot").classList.remove("riddle-opening","riddle-entering");
+  $("riddlePilot").inert=false;
+  $("pilotStage").classList.remove("saved-opening","saved-entering");
+  $("pilotStage").inert=false;
+  $("overlay").classList.remove("visible","door-opening");
+  document.body.classList.remove("native-door-scroll");
+  document.body.style.overflow = "";
+  if(nativeDoorSavedY!==null){if(appleMobile)window.scrollTo(0,nativeDoorSavedY);nativeDoorSavedY=null;}
+}
+
+let lastTouchNavigation=-Infinity;
+function navigate(step, fromSwipe=false) {
+  if(step>0 && pilotLocked())return;
+  if(window.matchMedia("(pointer:coarse)").matches&&(performance.now()-lastTouchNavigation<450))return;
+  let next = current+step;
+  if (next<0 || next>=24) return;
+  if (available(next+1)){lastTouchNavigation=performance.now();openDoor(next,fromSwipe&&appleMobile&&window.matchMedia("(orientation: landscape)").matches);}
+}
+
+function toggleMode() {
+  preview = !preview;
+  $("modeButton").textContent = preview
+    ? "Vorschau · Alle 24 Türchen entdecken"
+    : "Adventsmodus · Jeden Tag ein neuer Moment";
+  closeDoor();
+  renderCalendar();
+}
+
+// Horizontal touch gestures, without interfering with vertical scrolling.
+let swipeStart=null;
+const swipeOverlay=$("overlay");
+swipeOverlay.addEventListener("touchstart",e=>{
+  swipeStart=null;
+  if(e.touches.length!==1 || e.target.closest("button,a,input,select,textarea,iframe,[contenteditable]"))return;
+  const t=e.touches[0];
+  swipeStart={x:t.clientX,y:t.clientY,time:performance.now()};
+},{passive:true});
+swipeOverlay.addEventListener("touchmove",e=>{
+  if(e.touches.length!==1){swipeStart=null;return;}
+  if(swipeStart){
+    const t=e.touches[0],dx=t.clientX-swipeStart.x,dy=t.clientY-swipeStart.y;
+    if(Math.abs(dy)>18&&Math.abs(dy)>Math.abs(dx))swipeStart=null;
+  }
+},{passive:true});
+swipeOverlay.addEventListener("touchcancel",()=>{swipeStart=null;},{passive:true});
+swipeOverlay.addEventListener("touchend",e=>{
+  const start=swipeStart;swipeStart=null;
+  if(!start || e.changedTouches.length!==1 || !swipeOverlay.classList.contains("visible"))return;
+  const t=e.changedTouches[0],dx=t.clientX-start.x,dy=t.clientY-start.y;
+  if(performance.now()-start.time>1000 || Math.abs(dx)<65 || Math.abs(dx)<1.8*Math.abs(dy))return;
+  navigate(dx<0?1:-1,true);
+},{passive:true});
+
+document.addEventListener("keydown",e => {
+  if (!$("overlay").classList.contains("visible")) return;
+  if (e.key==="Escape") closeDoor();
+  if (e.key==="ArrowLeft") navigate(-1);
+  if (e.key==="ArrowRight") navigate(1);
+});
+
+// 06.2.0.77 – separate completion state per mode.
+const epilogueUnlocked={preview:false,christmas:false};
+for(const mode of Object.keys(epilogueUnlocked)){try{epilogueUnlocked[mode]=localStorage.getItem("advent-epilogue-2026-"+mode)==="1";}catch(e){}}
+function syncEpilogueEntry(){ $("epilogueEntry").hidden=!epilogueUnlocked[pilotMode()]||!available(24); }
+function finishEpilogueDoor(){if(current!==23||pilotLocked()||!imageReady||!available(24))return;const mode=pilotMode();epilogueUnlocked[mode]=true;try{localStorage.setItem("advent-epilogue-2026-"+mode,"1");}catch(e){}closeDoor();syncEpilogueEntry();openEpilogue();}
+function openEpilogue(){if(!epilogueUnlocked[pilotMode()]||!available(24))return;const dialog=$("epilogueDialog"),magic=$("epilogueMagic");if(dialog.open)return;magic.replaceChildren();magic.classList.remove("active");dialog.showModal();if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches){for(let k=0;k<100;k++){const p=document.createElement("span");p.textContent=k%7?"·":"✦";p.style.left=(35+k*37%30)+"%";p.style.top=(35+k*23%30)+"%";p.style.setProperty("--ex",Math.cos(k*2.399)*320+"px");p.style.setProperty("--ey",Math.sin(k*2.399)*220+"px");p.style.animationDelay=(k%13*.035)+"s";p.style.fontSize=(k%7?8+k%9:14+k%8)+"px";magic.appendChild(p);}void magic.offsetWidth;magic.classList.add("active");}}
+$("epilogueEntry").addEventListener("click",openEpilogue);$("epilogueBack").addEventListener("click",()=>$("epilogueDialog").close());$("epilogueDialog").addEventListener("close",()=>{$("epilogueMagic").replaceChildren();$("epilogueMagic").classList.remove("active");$("epilogueEntry").focus();});
+renderCalendar();
+if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+  for(let layer=0;layer<2;layer++){
+    const snow=document.createElement("div"); snow.className="snow-layer"+(layer?" front":""); snow.setAttribute("aria-hidden","true");
+    for(let k=0;k<(layer?10:22);k++){
+      const f=document.createElement("span"); f.className="snowflake"; f.textContent="❄";
+      f.style.left=((k*37+layer*13)%100)+"%";
+      f.style.fontSize=(layer?12+k%4*3:6+k%4*2)+"px";
+      f.style.opacity=layer?".35":".22";
+      f.style.animationDuration=(layer?10+k%5:17+k%7)+"s";
+      f.style.animationDelay=-(k*2.7)+"s"; snow.appendChild(f);
+    }
+    document.body.prepend(snow);
+  }
+}
+</script>
+</body>
+</html>
