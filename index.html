@@ -677,6 +677,11 @@ html{background:linear-gradient(to bottom,#254b43,#081b25) fixed}
 #epilogueArt .epilogueLinks a:last-child{left:56.9%;top:80.5%;width:30.8%;height:10.7%}
 #epilogueArt .epilogueLinks a:hover{box-shadow:0 0 16px #ffe4a0}
 #epilogueBack{margin-top:12px}
+ 
+#epilogueMagic.active::before,#epilogueMagic.active::after{content:"";position:absolute;inset:-25%;background:radial-gradient(ellipse at 30% 45%,#fff0bdcc,transparent 48%),radial-gradient(ellipse at 70% 55%,#c18a48bb,transparent 50%);filter:blur(18px);animation:epilogueSmoke 2.4s ease-out both}
+#epilogueMagic.active::after{animation-direction:alternate;transform:rotate(25deg);mix-blend-mode:screen}
+#epilogueMagic span{z-index:1}
+@keyframes epilogueSmoke{0%{opacity:1;transform:scale(.8) rotate(-12deg)}55%{opacity:.85}100%{opacity:0;transform:scale(1.45) rotate(18deg)}}
 </style>
 </head>
 <body>
