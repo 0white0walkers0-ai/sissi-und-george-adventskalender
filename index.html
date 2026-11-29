@@ -1354,6 +1354,11 @@ function openDoor(i, preserveLandscapePosition=false) {
 
   const img = document.createElement("img");
   img.alt = "Sissi und George – Türchen "+(i+1);
+  // 06.2.0.76 – reserve the verified intrinsic AVIF dimensions before loading.
+  img.width = 1536;
+  img.height = 1024;
+  img.style.width = "auto";
+  img.style.height = "auto";
   img.src = filename;
 
   img.onerror = () => {
