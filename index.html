@@ -731,11 +731,7 @@ setTimeout(()=>document.body.classList.remove("welcome"),5000);
   <section class="riddle-invitation"><h2><span class="desktop-text-line">Folge den Spuren unserer Liebe</span> <span class="desktop-text-line">und entdecke ihre verborgenen Melodien.</span></h2><p><em>Bist du bereit für unser kleines Abenteuer, mein Schnuffel?</em></p></section>
 </header>
 
-<div class="controls">
-  <button id="modeButton" onclick="toggleMode()">
-    Vorschau · Alle 24 Türchen entdecken
-  </button>
-</div>
+<div class="controls">Adventsmodus · Jeden Tag ein neuer Moment</div>
 
 <div class="calendar-flourish" aria-hidden="true"><span>✧</span><span>♡</span><span>✧</span></div>
 <main id="calendar" class="calendar"></main>
@@ -1008,7 +1004,7 @@ function rememberMusic(service) {
   updateMusicPreference();
 }
 let current = 0;
-let preview = true;
+const preview = false;
 let opened = new Set();
 let revealed = new Set();
 
@@ -1608,14 +1604,7 @@ function navigate(step, fromSwipe=false) {
   if (available(next+1)){lastTouchNavigation=performance.now();openDoor(next,fromSwipe&&appleMobile&&window.matchMedia("(orientation: landscape)").matches);}
 }
 
-function toggleMode() {
-  preview = !preview;
-  $("modeButton").textContent = preview
-    ? "Vorschau · Alle 24 Türchen entdecken"
-    : "Adventsmodus · Jeden Tag ein neuer Moment";
-  closeDoor();
-  renderCalendar();
-}
+
 
 // Horizontal touch gestures, without interfering with vertical scrolling.
 let swipeStart=null;
