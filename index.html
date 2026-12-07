@@ -698,6 +698,15 @@ body:has(#overlay.visible) #epilogueEntry{display:none!important}
 @keyframes pilot-mobile-music-fade{from{opacity:0}to{opacity:1}}
 @media(max-width:600px) and (orientation:portrait){#pilotMusic.pilot-arriving{animation-name:pilot-mobile-music-fade}}
 @media(max-width:600px) and (orientation:portrait){#pilotStage.pilot-expanding{will-change:auto;overflow:visible}.overlay.pilot-desktop-stable #pilotStage::before{transform:none}}
+/* 06.2.0.84 – desktop-only artwork lightbox; no changes to the scene layout. */
+@media (min-width:769px) and (hover:hover) and (pointer:fine){
+ #scene > img.desktop-image-preview-trigger{cursor:zoom-in}
+ #scene > img.desktop-image-preview-trigger:focus-visible{outline:3px solid var(--gold)!important;outline-offset:-5px}
+}
+#desktopImagePreview{padding:0;border:1px solid #dfb979;border-radius:14px;background:#102b26;overflow:visible;max-width:calc(100vw - 48px);max-height:calc(100vh - 48px);box-shadow:0 20px 70px #000b}
+#desktopImagePreview::backdrop{background:#06151ef2}
+#desktopImagePreviewImage{display:block;width:auto;height:auto;max-width:min(1536px,calc(100vw - 52px));max-height:min(1024px,calc(100vh - 52px));object-fit:contain;border-radius:13px}
+#desktopImagePreviewClose{position:absolute;top:12px;right:12px;z-index:1;width:42px;height:42px;padding:0;display:grid;place-items:center;background:#fff2d5;color:#203b3a;border:1px solid #dfb979;border-radius:50%;font:26px/1 system-ui,sans-serif;box-shadow:0 2px 12px #0006}
 </style>
 <script>
 try{if(localStorage.getItem("sg-access-82")==="c3f0580df64bd033c8a485012c5233f99a49132b0a226c9397384000f527518f")document.documentElement.classList.add("sg-authorized");}catch(e){}
@@ -808,6 +817,11 @@ setTimeout(()=>document.body.classList.remove("welcome"),5000);
     </div>
   </section>
 </div>
+
+<dialog id="desktopImagePreview" aria-label="Großansicht des Adventskalenderbildes">
+  <button id="desktopImagePreviewClose" type="button" aria-label="Großansicht schließen" title="Großansicht schließen" autofocus>×</button>
+  <img id="desktopImagePreviewImage" alt="">
+</dialog>
 
 <footer>
   <p class="dedication">Für dich, Waja.</p>
@@ -1344,8 +1358,52 @@ function syncNativeDoorScroll(){
  }
 }
 nativeDoorPortrait.addEventListener("change",syncNativeDoorScroll);
+// 06.2.0.84 – isolate the gallery dialog from all door and music controls.
+const desktopPreviewMedia=window.matchMedia("(min-width:769px) and (hover:hover) and (pointer:fine)");
+const desktopPreview=$("desktopImagePreview");
+const desktopPreviewImage=$("desktopImagePreviewImage");
+let desktopPreviewTrigger=null;
+function canPreviewImage(img){
+  return !appleMobile&&desktopPreviewMedia.matches&&imageReady&&img&&img.isConnected&&img.complete&&img.naturalWidth>0&&$("overlay").classList.contains("visible");
+}
+function syncImagePreviewTrigger(){
+  const img=$("scene").querySelector("img");
+  if(!img)return;
+  const enabled=!!canPreviewImage(img);
+  img.classList.toggle("desktop-image-preview-trigger",enabled);
+  if(enabled){
+    img.tabIndex=0;img.setAttribute("role","button");img.setAttribute("aria-haspopup","dialog");
+    img.setAttribute("aria-label",img.alt+" – Großansicht öffnen");
+  }else{
+    img.removeAttribute("tabindex");img.removeAttribute("role");img.removeAttribute("aria-haspopup");img.removeAttribute("aria-label");
+  }
+}
+function showDesktopImagePreview(img){
+  if(!canPreviewImage(img)||desktopPreview.open||typeof desktopPreview.showModal!=="function")return;
+  desktopPreviewTrigger=img;
+  desktopPreviewImage.alt=img.alt;
+  desktopPreviewImage.src=img.currentSrc||img.src;
+  desktopPreview.showModal();
+}
+function closeDesktopImagePreview(){
+  if(desktopPreview.open)desktopPreview.close();
+}
+$("desktopImagePreviewClose").addEventListener("click",closeDesktopImagePreview);
+desktopPreview.addEventListener("click",e=>{if(e.target===desktopPreview)closeDesktopImagePreview();});
+desktopPreview.addEventListener("cancel",e=>{e.preventDefault();closeDesktopImagePreview();});
+desktopPreview.addEventListener("close",()=>{
+  if(desktopPreview.open)return;
+  desktopPreviewImage.removeAttribute("src");
+  if(canPreviewImage(desktopPreviewTrigger))desktopPreviewTrigger.focus({preventScroll:true});
+  desktopPreviewTrigger=null;
+});
+desktopPreviewMedia.addEventListener("change",()=>{
+  if(!desktopPreviewMedia.matches)closeDesktopImagePreview();
+  syncImagePreviewTrigger();
+});
 function openDoor(i, preserveLandscapePosition=false) {
   if (!available(i+1)) return;
+  closeDesktopImagePreview();
   // 06.2.0.75 – retain the scene position in the existing landscape scroll container.
   const sceneTop=preserveLandscapePosition&&$("overlay").classList.contains("visible")?$("scene").getBoundingClientRect().top:null;
   if(!$("overlay").classList.contains("visible"))nativeDoorSavedY=window.scrollY;
@@ -1414,6 +1472,13 @@ function openDoor(i, preserveLandscapePosition=false) {
       '<p>Unser Sissi-und-George-Bild folgt ❤️</p>';
   };
   scene.appendChild(img);
+  img.addEventListener("load",()=>{if(img.isConnected)syncImagePreviewTrigger();});
+  img.addEventListener("click",e=>{if(!e.pointerType||e.pointerType==="mouse")showDesktopImagePreview(img);});
+  img.addEventListener("keydown",e=>{
+    if((e.key==="Enter"||e.key===" ")&&canPreviewImage(img)){
+      e.preventDefault();e.stopPropagation();showDesktopImagePreview(img);
+    }
+  });
   const cover = document.createElement("div");
   cover.className = "door-cover";
   cover.setAttribute("aria-hidden","true");
@@ -1563,7 +1628,7 @@ function openDoor(i, preserveLandscapePosition=false) {
   pilotLater(()=>openingOverlay.classList.remove("door-opening"),animateOpening?3000:0);
   const ready=()=>{
     if(current!==i || !img.isConnected || !$("overlay").classList.contains("visible"))return;
-    imageReady=true;renderPilot();
+    imageReady=true;renderPilot();syncImagePreviewTrigger();
     riddle.classList.remove("riddle-opening");
     if(pilotLocked()&&animateOpening){
       riddle.classList.add("riddle-entering");
@@ -1600,6 +1665,7 @@ $("forgetMusic").addEventListener("click", () => {
 });
 
 function closeDoor() {
+  closeDesktopImagePreview();
   stopMagicSound();
   cancelPilotAnimation();stopEmbeddedMusic();imageReady=false;
   $("riddlePilot").classList.remove("riddle-opening","riddle-entering");
@@ -1649,6 +1715,10 @@ swipeOverlay.addEventListener("touchend",e=>{
 },{passive:true});
 
 document.addEventListener("keydown",e => {
+  if(desktopPreview.open){
+    if(e.key==="Escape"){e.preventDefault();closeDesktopImagePreview();}
+    return;
+  }
   if (!$("overlay").classList.contains("visible")) return;
   if (e.key==="Escape") closeDoor();
   if (e.key==="ArrowLeft") navigate(-1);
