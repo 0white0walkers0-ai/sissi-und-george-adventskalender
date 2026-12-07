@@ -822,7 +822,7 @@ const playlist = [
   ["Bruno Mars","Just the Way You Are"],
   ["Elvis Presley","Can't Help Falling in Love"],
   ["Ben E. King","Stand By Me"],
-  ["Blümchen","Herz an Herz"],
+  ["Mariah Carey","Without You"],
   ["Bryan Adams","(Everything I Do) I Do It for You"],
   ["The Temptations","My Girl"],
   ["Whitney Houston","I Will Always Love You"],
@@ -880,7 +880,7 @@ const musicTracks = {
   4:{spotify:"47Slg6LuqLaX0VodpSCvPt",youtube:"LjhCEhWiKXk"},
   5:{spotify:"44AyOl4qVkzS48vBsbNXaC",youtube:"5V430M59Yn8"},
   6:{spotify:"3SdTKo2uVsxFblQjpScoHy",youtube:"dTd2ylacYNU"},
-  7:{spotify:"1X7654uBsdVKnZAqyIJT7y",youtube:"eGUsqIPurNQ"},
+  7:{spotify:"1kMOJBmpfWD9fir6st9uqS",youtube:"Hat1Hc9SNwE"},
   8:{spotify:"1Eb90nmqTrxylKFhcUzW8P",youtube:"Y0pdQU87dc8"},
   9:{spotify:"745H5CctFr12Mo7cqa1BMH",youtube:"eepLY8J4E6c"},
   10:{spotify:"4eHbdreAnSOrDDsFfc4Fpm",youtube:"3JWTaaS7LdU"},
@@ -1058,9 +1058,9 @@ const pilotHints = [
     "Hinter unserem heutigen Türchen verbirgt sich erneut ein musikalischer König – diesmal allerdings Ben E. King."
   ],
   [
-    "Zwei Herzen, ein gemeinsamer Rhythmus – und plötzlich bekommt selbst unser Herzklopfen einen tanzbaren Beat.",
-    "Für diese deutschsprachige Melodie reisen wir zurück ins Jahr 1995, in die bunte Welt von Happy Hardcore, Techno und Neonfarben.",
-    "Mitten im Dezember lassen wir musikalisch eine kleine Blume erblühen – Jasmin Wagner, besser bekannt als Blümchen."
+    "Manche Menschen machen unsere Welt so viel schöner, dass wir sie uns ohne sie kaum noch vorstellen können.",
+    "Diese gefühlvolle Ballade erschien 1994 als Single aus dem Album „Music Box“ und eroberte die Spitze der deutschen Charts.",
+    "Die Stimme hinter dieser Melodie begegnet uns jedes Jahr zur Weihnachtszeit – mit ihrem weltberühmten Weihnachtshit. Gesucht ist Mariah Carey."
   ],
   [
     "Ob ich ins eiskalte Wasser springe oder Berge versetze – der Grund dafür bist immer du.",
@@ -1149,7 +1149,8 @@ const pilotHints = [
   ]
 ];
 const pilotSolved = {preview:new Set(),christmas:new Set()};
-const pilotKey=(mode,i)=>"advent-riddle-2026-"+mode+"-"+String(i+1).padStart(2,"0");
+// 06.2.0.83 – new song and riddle for door 7; preserve every other solved state.
+const pilotKey=(mode,i)=>"advent-riddle-2026-"+mode+"-"+String(i+1).padStart(2,"0")+(i===6?"-without-you":"");
 for(const mode of Object.keys(pilotSolved)){
   for(let i=0;i<24;i++){
     try {if(localStorage.getItem(pilotKey(mode,i))==="1")pilotSolved[mode].add(i);}catch(e){}
