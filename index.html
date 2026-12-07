@@ -1171,6 +1171,25 @@ for(const mode of Object.keys(pilotSolved)){
   }
 }
 const pilotMode=()=>preview?"preview":"christmas";
+// 06.2.0.85 – persist opened doors independently of the solved music riddles.
+const openedKey=(mode,i)=>"advent-opened-2026-"+mode+"-"+String(i+1).padStart(2,"0");
+function markDoorOpened(i){
+  opened.add(i);
+  try{localStorage.setItem(openedKey(pilotMode(),i),"1");}catch(e){}
+}
+function restoreOpenedDoors(){
+  const mode=pilotMode();
+  for(let i=0;i<24;i++){
+    // Older versions saved only solved riddles; those prove that a door was opened.
+    let wasOpened=pilotSolved[mode].has(i);
+    try{
+      wasOpened=wasOpened||localStorage.getItem(openedKey(mode,i))==="1"||
+        (i===6&&localStorage.getItem("advent-riddle-2026-"+mode+"-07")==="1");
+    }catch(e){}
+    if(wasOpened)markDoorOpened(i);
+  }
+}
+restoreOpenedDoors();
 const pilotLocked=()=>!pilotSolved[pilotMode()].has(current)||pilotAnimating;
 let pilotHintCount=0, pilotAnimating=false, pilotTimers=[], pilotChoosing=false;
 let pilotExpansion=null, pilotNavigationMotion=null;
@@ -1274,17 +1293,18 @@ function renderCalendar() {
   $("calendar").innerHTML = "";
   scenes.forEach((scene,i) => {
     const day = i+1;
+    const isAvailable=available(day), wasOpened=isAvailable&&opened.has(i);
     const btn = document.createElement("button");
     btn.className = "door" +
-      (opened.has(i) ? " opened" : "") +
-      (!available(day) ? " locked" : "");
-    btn.disabled = !available(day);
+      (wasOpened ? " opened" : "") +
+      (!isAvailable ? " locked" : "");
+    btn.disabled = !isAvailable;
     btn.style.setProperty("--door-index",i);
     btn.setAttribute("aria-label","Türchen "+day);
     btn.innerHTML =
       '<span class="number">'+day+'</span>' +
       '<span class="symbol">'+
-      (opened.has(i) ? "❤️" : "✦")+
+      (wasOpened ? "❤️" : "✦")+
       '</span>';
     btn.onclick = () => openDoor(i);
     $("calendar").appendChild(btn);
@@ -1429,7 +1449,7 @@ function openDoor(i, preserveLandscapePosition=false) {
   $("prevDoor").disabled = i===0 || !available(i);
   $("nextDoor").disabled = pilotLocked() || (i!==23 && !available(i+2));
   $("nextDoor").textContent = i===23 ? "Zum musikalischen Finale ✨" : "Weiter →";
-  opened.add(i);
+  markDoorOpened(i);
   renderCalendar();
 
   $("doorTitle").textContent = i===23 ? "Unser Weihnachtsfinale · 24" : "Türchen "+(i+1);
